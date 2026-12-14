@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0A1128" />
+  <meta name="description" content="Relatório de Gestão de Materiais 2026 do Almoxarifado do Centro de Tecnologia da UFPB — transparência, controle e planejamento." />
+  <meta property="og:title" content="Relatório de Gestão de Materiais 2026 | Almoxarifado CT/UFPB" />
+  <meta property="og:description" content="Transparência, controle e planejamento na gestão dos recursos materiais do Centro de Tecnologia da UFPB." />
+  <meta property="og:type" content="website" />
+  <title>Relatório de Gestão de Materiais 2026 | Almoxarifado CT/UFPB</title>
+
+  <!-- Fontes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js e Lucide -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+
+  <style>
+    /* ===================== RESET & BASE ===================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0A1128;
+      --cyan: #00F5D4;
+      --blue: #1E40AF;
+      --card: #1E293B;
+      --text: #F8FAFC;
+      --text-dim: rgba(248,250,252,.72);
+      --text-faint: rgba(248,250,252,.5);
+      --border: rgba(248,250,252,.1);
+      --border-strong: rgba(0,245,212,.35);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --maxw: 1200px;
+      --header-h: 64px;
+    }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      font-weight: 400;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+    h1, h2, h3, h4 { font-weight: 800; line-height: 1.15; letter-spacing: -.02em; }
+    section { scroll-margin-top: calc(var(--header-h) + 12px); }
+    .container { width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 0 20px; }
+    .eyebrow {
+      font-size: .72rem; font-weight: 700; letter-spacing: .16em;
+      text-transform: uppercase; color: var(--cyan);
+    }
+    .section { padding: 72px 0; position: relative; }
+    .section-head { margin-bottom: 36px; max-width: 720px; }
+    .section-head h2 { font-size: clamp(1.6rem, 5vw, 2.4rem); margin: 10px 0 12px; }
+    .section-head p { color: var(--text-dim); font-size: 1rem; font-weight: 400; }
+    .divider-glow {
+      height: 1px; width: 100%;
+      background: linear-gradient(90deg, transparent, rgba(0,245,212,.35), transparent);
+    }
+
+    /* ===================== HEADER ===================== */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(10,17,40,.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      height: var(--header-h);
+    }
+    .header-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: var(--header-h); gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-logos { display: flex; align-items: center; gap: 8px; }
+    .brand-logos img { height: 32px; width: auto; object-fit: contain; }
+    .brand-logos img.ufpb { height: 34px; }
+    .brand-divider { width: 1px; height: 26px; background: var(--border); }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.1; min-width: 0; }
+    .brand-text .org { font-size: .62rem; font-weight: 700; letter-spacing: .1em; color: var(--text); white-space: nowrap; }
+    .brand-text .sub { font-size: .56rem; font-weight: 600; letter-spacing: .16em; color: var(--cyan); }
+
+    nav.desktop-nav { display: none; align-items: center; gap: 4px; }
+    nav.desktop-nav a {
+      font-size: .82rem; font-weight: 500; color: var(--text-dim);
+      padding: 8px 12px; border-radius: 8px; transition: color .2s, background .2s;
+    }
+    nav.desktop-nav a:hover { color: var(--text); background: rgba(248,250,252,.06); }
+
+    .menu-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 42px; height: 42px; border-radius: 10px;
+      border: 1px solid var(--border); color: var(--text);
+      background: rgba(248,250,252,.04);
+    }
+    .menu-btn svg { width: 20px; height: 20px; }
+
+    /* Mobile menu */
+    .mobile-menu {
+      position: fixed; inset: var(--header-h) 0 auto 0; z-index: 99;
+      background: rgba(10,17,40,.98);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      transform: translateY(-120%);
+      transition: transform .32s cubic-bezier(.4,0,.2,1);
+      padding: 12px 20px 24px;
+    }
+    .mobile-menu.open { transform: translateY(0); }
+    .mobile-menu a {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 15px 4px; font-size: .98rem; font-weight: 500;
+      color: var(--text-dim); border-bottom: 1px solid var(--border);
+    }
+    .mobile-menu a:last-child { border-bottom: none; }
+    .mobile-menu a svg { width: 18px; height: 18px; color: var(--cyan); }
+
+    @media (min-width: 900px) {
+      nav.desktop-nav { display: flex; }
+      .menu-btn { display: none; }
+      .mobile-menu { display: none; }
+      .brand-logos img { height: 36px; }
+      .brand-logos img.ufpb { height: 38px; }
+      .brand-text .org { font-size: .72rem; }
+      .brand-text .sub { font-size: .62rem; }
+    }
+
+    /* ===================== HERO ===================== */
+    .hero {
+      position: relative; overflow: hidden;
+      padding: 56px 0 64px;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% -10%, rgba(30,64,175,.35), transparent 70%),
+        radial-gradient(ellipse 60% 50% at 100% 20%, rgba(0,245,212,.12), transparent 70%),
+        var(--bg);
+    }
+    .hero::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(248,250,252,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(248,250,252,.035) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black, transparent 85%);
+      -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black, transparent 85%);
+    }
+    .hero-grid {
+      position: relative; z-index: 2;
+      display: grid; gap: 40px; align-items: center;
+    }
+    .hero-eyebrow { margin-bottom: 18px; display: inline-flex; align-items: center; gap: 8px; }
+    .hero-eyebrow .dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+    }
+    .hero h1 {
+      font-size: clamp(1.9rem, 7.2vw, 3.4rem);
+      font-weight: 800; letter-spacing: -.03em; line-height: 1.05;
+    }
+    .hero h1 .highlight {
+      display: block; margin-top: 10px;
+      background: linear-gradient(90deg, #00F5D4, #7DD3FC 60%, #FFFFFF);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-size: clamp(3rem, 16vw, 6rem);
+      letter-spacing: -.04em;
+    }
+    .hero-desc {
+      margin: 22px 0 26px; color: var(--text-dim);
+      font-size: clamp(.98rem, 3.4vw, 1.12rem); max-width: 560px;
+    }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: .68rem; font-weight: 700; letter-spacing: .14em;
+      text-transform: uppercase; color: var(--text-dim);
+      padding: 8px 14px; border-radius: 999px;
+      border: 1px solid var(--border); background: rgba(30,41,59,.6);
+      margin-bottom: 26px;
+    }
+    .hero-tag svg { width: 14px; height: 14px; color: var(--cyan); }
+    .hero-actions { display: flex; flex-direction: column; gap: 12px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      font-size: .88rem; font-weight: 700; letter-spacing: .02em;
+      padding: 15px 22px; border-radius: 12px;
+      transition: transform .18s ease, box-shadow .25s ease, background .25s ease, border-color .25s;
+      min-height: 50px; text-align: center;
+    }
+    .btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .btn-primary {
+      background: linear-gradient(135deg, #00F5D4, #00C4B4);
+      color: #04121F; box-shadow: 0 8px 28px -8px rgba(0,245,212,.55);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 34px -8px rgba(0,245,212,.7); }
+    .btn-outline {
+      background: rgba(30,41,59,.7); color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+    .btn-outline:hover { background: rgba(30,41,59,1); border-color: var(--cyan); transform: translateY(-2px); }
+    .btn-ghost {
+      background: rgba(248,250,252,.05); color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: rgba(248,250,252,.1); }
+
+    /* Hero visual — relatório estilizado */
+    .hero-visual {
+      position: relative; display: flex; justify-content: center;
+      perspective: 1200px;
+    }
+    .report-mock {
+      position: relative; width: 100%; max-width: 380px;
+      background: linear-gradient(160deg, #1E293B, #141C31);
+      border: 1px solid var(--border);
+      border-radius: 20px; padding: 20px;
+      box-shadow: 0 30px 60px -20px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06);
+      transform: rotateY(-8deg) rotateX(4deg);
+      animation: floatMock 7s ease-in-out infinite;
+    }
+    @keyframes floatMock {
+      0%,100% { transform: rotateY(-8deg) rotateX(4deg) translateY(0); }
+      50% { transform: rotateY(-6deg) rotateX(3deg) translateY(-10px); }
+    }
+    .mock-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .mock-dots { display: flex; gap: 5px; }
+    .mock-dots span { width: 8px; height: 8px; border-radius: 50%; background: rgba(248,250,252,.18); }
+    .mock-dots span:first-child { background: var(--cyan); }
+    .mock-badge {
+      font-size: .56rem; font-weight: 700; letter-spacing: .1em;
+      color: var(--cyan); padding: 4px 8px; border-radius: 6px;
+      background: rgba(0,245,212,.1); border: 1px solid rgba(0,245,212,.25);
+    }
+    .mock-title { font-size: .78rem; font-weight: 700; margin-bottom: 4px; }
+    .mock-sub { font-size: .6rem; color: var(--text-faint); margin-bottom: 16px; }
+    .mock-chart {
+      height: 90px; border-radius: 10px; margin-bottom: 14px;
+      background: linear-gradient(180deg, rgba(0,245,212,.12), rgba(0,245,212,.02));
+      border: 1px solid rgba(0,245,212,.18);
+      display: flex; align-items: flex-end; gap: 6px; padding: 10px 12px;
+    }
+    .mock-chart i {
+      flex: 1; display: block; border-radius: 3px 3px 0 0;
+      background: linear-gradient(180deg, var(--cyan), rgba(0,245,212,.25));
+      animation: barGrow 2.4s ease-in-out infinite alternate;
+    }
+    .mock-chart i:nth-child(1){height:35%; animation-delay:0s;}
+    .mock-chart i:nth-child(2){height:60%; animation-delay:.2s;}
+    .mock-chart i:nth-child(3){height:45%; animation-delay:.4s;}
+    .mock-chart i:nth-child(4){height:80%; animation-delay:.6s;}
+    .mock-chart i:nth-child(5){height:55%; animation-delay:.8s;}
+    .mock-chart i:nth-child(6){height:95%; animation-delay:1s;}
+    @keyframes barGrow { from { transform: scaleY(.85); } to { transform: scaleY(1); } }
+    .mock-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .mock-metric {
+      background: rgba(248,250,252,.04); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px;
+    }
+    .mock-metric .v { font-size: .95rem; font-weight: 800; color: var(--cyan); }
+    .mock-metric .l { font-size: .52rem; color: var(--text-faint); letter-spacing: .06em; text-transform: uppercase; margin-top: 2px; }
+
+    .float-chip {
+      position: absolute; z-index: 3;
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(30,41,59,.95); border: 1px solid var(--border-strong);
+      border-radius: 12px; padding: 10px 12px;
+      box-shadow: 0 14px 30px -10px rgba(0,0,0,.6);
+      backdrop-filter: blur(8px);
+    }
+    .float-chip svg { width: 16px; height: 16px; color: var(--cyan); }
+    .float-chip .t { font-size: .62rem; font-weight: 700; }
+    .float-chip .s { font-size: .54rem; color: var(--text-faint); }
+    .chip-1 { top: -6px; right: -4px; animation: floatChip 5s ease-in-out infinite; }
+    .chip-2 { bottom: 12px; left: -8px; animation: floatChip 6s ease-in-out infinite .8s; }
+    @keyframes floatChip {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @media (min-width: 900px) {
+      .hero { padding: 84px 0 96px; }
+      .hero-grid { grid-template-columns: 1.15fr .85fr; gap: 56px; }
+      .hero-actions { flex-direction: row; }
+      .hero-visual { justify-content: flex-end; }
+      .report-mock { max-width: 400px; }
+    }
+
+    /* ===================== CARDS / INDICADORES ===================== */
+    .metrics-grid {
+      display: grid; grid-template-columns: 1fr; gap: 16px;
+    }
+    .metric-card {
+      background: linear-gradient(160deg, rgba(30,41,59,.9), rgba(20,28,49,.9));
+      border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 22px; position: relative; overflow: hidden;
+      transition: border-color .3s, transform .3s;
+    }
+    .metric-card::after {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0,245,212,.5), transparent);
+      opacity: 0; transition: opacity .3s;
+    }
+    .metric-card:hover { border-color: var(--border-strong); transform: translateY(-3px); }
+    .metric-card:hover::after { opacity: 1; }
+    .metric-icon {
+      width: 42px; height: 42px; border-radius: 11px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(0,245,212,.1); border: 1px solid rgba(0,245,212,.25);
+      color: var(--cyan); margin-bottom: 16px;
+    }
+    .metric-icon svg { width: 20px; height: 20px; }
+    .metric-value {
+      font-size: clamp(1.7rem, 6vw, 2.2rem); font-weight: 800;
+      letter-spacing: -.03em; line-height: 1.1;
+      background: linear-gradient(135deg, #FFFFFF, #7DD3FC);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .metric-value .prefix { font-size: .55em; font-weight: 700; color: var(--text-dim); -webkit-text-fill-color: var(--text-dim); margin-right: 2px; }
+    .metric-label { font-size: .82rem; color: var(--text-dim); margin-top: 8px; font-weight: 500; }
+    .metric-note { font-size: .7rem; color: var(--text-faint); margin-top: 4px; }
+
+    .metric-group-title {
+      display: flex; align-items: center; gap: 10px;
+      margin: 28px 0 14px; font-size: .78rem; font-weight: 700;
+      letter-spacing: .1em; text-transform: uppercase; color: var(--text-dim);
+    }
+    .metric-group-title .bar {
+      width: 3px; height: 16px; border-radius: 2px;
+      background: linear-gradient(180deg, var(--cyan), var(--blue));
+    }
+    .metric-group-title:first-of-type { margin-top: 0; }
+
+    @media (min-width: 640px) {
+      .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1000px) {
+      .metrics-grid { grid-template-columns: repeat(4, 1fr); }
+      .metrics-grid.two-col { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* ===================== GRÁFICOS ===================== */
+    .charts-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    .chart-card {
+      background: linear-gradient(160deg, rgba(30,41,59,.9), rgba(20,28,49,.9));
+      border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 22px;
+    }
+    .chart-card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .chart-card-head .ic {
+      width: 34px; height: 34px; border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(0,245,212,.1); color: var(--cyan);
+    }
+    .chart-card-head .ic svg { width: 17px; height: 17px; }
+    .chart-card h3 { font-size: .95rem; font-weight: 700; letter-spacing: 0; }
+    .chart-card .desc { font-size: .76rem; color: var(--text-faint); margin-bottom: 16px; }
+    .chart-wrap { position: relative; height: 220px; }
+    .chart-wrap.short { height: 150px; }
+    .chart-stats { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 14px; }
+    .chart-stat { display: flex; flex-direction: column; }
+    .chart-stat .v { font-size: 1.05rem; font-weight: 800; color: var(--text); }
+    .chart-stat .v.cyan { color: var(--cyan); }
+    .chart-stat .l { font-size: .68rem; color: var(--text-faint); text-transform: uppercase; letter-spacing: .06em; }
+
+    @media (min-width: 900px) {
+      .charts-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    /* ===================== SOBRE ===================== */
+    .about-section {
+      background:
+        radial-gradient(ellipse 70% 50% at 0% 50%, rgba(30,64,175,.18), transparent 70%),
+        var(--bg);
+    }
+    .about-lead { font-size: clamp(1.3rem, 4.6vw, 2rem); font-weight: 800; letter-spacing: -.02em; max-width: 760px; margin-bottom: 20px; }
+    .about-lead span { color: var(--cyan); }
+    .about-text { color: var(--text-dim); max-width: 720px; margin-bottom: 16px; font-size: .96rem; }
+    .pillars-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 36px; }
+    .pillar-card {
+      background: rgba(30,41,59,.6); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px;
+      transition: border-color .3s, background .3s;
+    }
+    .pillar-card:hover { border-color: var(--border-strong); background: rgba(30,41,59,.9); }
+    .pillar-card .ic {
+      width: 38px; height: 38px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(0,245,212,.1); color: var(--cyan); margin-bottom: 12px;
+    }
+    .pillar-card .ic svg { width: 19px; height: 19px; }
+    .pillar-card h4 { font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 6px; }
+    .pillar-card p { font-size: .8rem; color: var(--text-dim); }
+    @media (min-width: 640px) { .pillars-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1000px) { .pillars-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    /* ===================== PDF VIEWER ===================== */
+    .viewer-section { background: linear-gradient(180deg, var(--bg), #070D1F); }
+    .pdf-frame-wrap {
+      position: relative; border-radius: var(--radius);
+      border: 1px solid var(--border); background: #0F172A;
+      overflow: hidden; box-shadow: 0 20px 50px -20px rgba(0,0,0,.7);
+    }
+    .pdf-frame-top {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px; background: rgba(30,41,59,.9);
+      border-bottom: 1px solid var(--border);
+    }
+    .pdf-frame-top .file { display: flex; align-items: center; gap: 8px; font-size: .78rem; font-weight: 600; }
+    .pdf-frame-top .file svg { width: 16px; height: 16px; color: var(--cyan); }
+    .pdf-frame-top .actions { display: flex; gap: 8px; }
+    .pdf-frame-top .actions a {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: .7rem; font-weight: 600; color: var(--text-dim);
+      padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: rgba(248,250,252,.04);
+    }
+    .pdf-frame-top .actions a:hover { color: var(--text); border-color: var(--border-strong); }
+    .pdf-frame-top .actions a svg { width: 14px; height: 14px; }
+    .pdf-frame { width: 100%; height: 78vh; min-height: 420px; border: none; background: #0F172A; }
+    .pdf-fallback {
+      display: none; padding: 40px 20px; text-align: center;
+      flex-direction: column; align-items: center; gap: 14px;
+    }
+    .pdf-fallback.show { display: flex; }
+    .pdf-fallback .ic {
+      width: 56px; height: 56px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(0,245,212,.1); color: var(--cyan);
+    }
+    .pdf-fallback .ic svg { width: 26px; height: 26px; }
+    .pdf-fallback p { font-size: .85rem; color: var(--text-dim); max-width: 380px; }
+    .viewer-cta { margin-top: 20px; display: flex; flex-direction: column; gap: 12px; }
+    @media (min-width: 640px) {
+      .viewer-cta { flex-direction: row; }
+      .pdf-frame { height: 82vh; }
+    }
+
+    /* ===================== DOCUMENTOS ===================== */
+    .docs-section { background: #070D1F; }
+    .docs-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+    .doc-card {
+      position: relative; overflow: hidden;
+      background: linear-gradient(160deg, rgba(30,41,59,.95), rgba(20,28,49,.95));
+      border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 24px; display: flex; flex-direction: column;
+      transition: border-color .3s, transform .3s;
+    }
+    .doc-card:hover { border-color: var(--border-strong); transform: translateY(-4px); }
+    .doc-card .doc-num {
+      font-size: .62rem; font-weight: 700; letter-spacing: .16em;
+      color: var(--cyan); text-transform: uppercase; margin-bottom: 14px;
+    }
+    .doc-card .ic {
+      width: 48px; height: 48px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(0,245,212,.1); border: 1px solid rgba(0,245,212,.25);
+      color: var(--cyan); margin-bottom: 16px;
+    }
+    .doc-card .ic svg { width: 22px; height: 22px; }
+    .doc-card h3 { font-size: 1.1rem; margin-bottom: 8px; }
+    .doc-card p { font-size: .82rem; color: var(--text-dim); margin-bottom: 18px; flex: 1; }
+    .doc-meta {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 18px;
+      font-size: .68rem; color: var(--text-faint);
+    }
+    .doc-meta .tag {
+      padding: 4px 9px; border-radius: 6px; border: 1px solid var(--border);
+      background: rgba(248,250,252,.04); font-weight: 600; letter-spacing: .06em;
+    }
+    .doc-card .btn { width: 100%; }
+    @media (min-width: 800px) { .docs-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    /* ===================== ESTRUTURA PLANILHA ===================== */
+    .sheet-section { background: #070D1F; padding-top: 0; }
+    .sheet-tabs { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .sheet-tab {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px 16px; border-radius: 12px;
+      background: rgba(30,41,59,.6); border: 1px solid var(--border);
+      font-size: .82rem; font-weight: 500; color: var(--text-dim);
+    }
+    .sheet-tab .n {
+      width: 26px; height: 26px; border-radius: 7px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(0,245,212,.1); color: var(--cyan);
+      font-size: .68rem; font-weight: 800;
+    }
+    .sheet-tab svg { width: 15px; height: 15px; color: var(--text-faint); margin-left: auto; }
+    @media (min-width: 640px) { .sheet-tabs { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1000px) { .sheet-tabs { grid-template-columns: repeat(3, 1fr); } }
+
+    /* ===================== NOTA ===================== */
+    .note-section { background: #070D1F; padding-top: 0; }
+    .note-box {
+      border: 1px dashed rgba(248,250,252,.18);
+      border-radius: var(--radius); padding: 22px;
+      background: rgba(30,41,59,.4);
+    }
+    .note-box .note-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .note-box .note-head svg { width: 18px; height: 18px; color: var(--cyan); }
+    .note-box .note-head h3 { font-size: .82rem; letter-spacing: .1em; text-transform: uppercase; }
+    .note-box p { font-size: .8rem; color: var(--text-dim); margin-bottom: 10px; }
+    .note-box p:last-child { margin-bottom: 0; }
+
+    /* ===================== FOOTER ===================== */
+    footer {
+      background: #050916; border-top: 1px solid var(--border);
+      padding: 44px 0 32px;
+    }
+    .footer-top { display: flex; flex-direction: column; gap: 24px; margin-bottom: 28px; }
+    .footer-logos { display: flex; align-items: center; gap: 14px; }
+    .footer-logos img { height: 40px; width: auto; object-fit: contain; }
+    .footer-logos img.ufpb { height: 46px; }
+    .footer-logos .div { width: 1px; height: 34px; background: var(--border); }
+    .footer-info .org { font-size: .78rem; font-weight: 700; letter-spacing: .1em; }
+    .footer-info .sub { font-size: .68rem; color: var(--cyan); font-weight: 600; letter-spacing: .14em; margin-top: 2px; }
+    .footer-info .desc { font-size: .76rem; color: var(--text-faint); margin-top: 10px; }
+    .footer-phrase {
+      font-size: .86rem; font-weight: 600; color: var(--text-dim);
+      padding: 18px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      text-align: center; font-style: italic;
+    }
+    .footer-bottom {
+      display: flex; flex-direction: column; gap: 8px;
+      padding-top: 20px; font-size: .68rem; color: var(--text-faint);
+      text-align: center;
+    }
+    @media (min-width: 800px) {
+      .footer-top { flex-direction: row; align-items: center; justify-content: space-between; }
+      .footer-bottom { flex-direction: row; justify-content: space-between; text-align: left; }
+    }
+
+    /* ===================== ANIMAÇÕES REVEAL ===================== */
+    .reveal { opacity: 0; transform: translateY(22px); transition: opacity .65s ease, transform .65s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: .08s; }
+    .reveal-delay-2 { transition-delay: .16s; }
+    .reveal-delay-3 { transition-delay: .24s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .report-mock, .float-chip, .mock-chart i { animation: none !important; }
+    }
+
+    /* scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #070D1F; }
+    ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #2D3B52; }
+  </style>
+</head>
+<body>
+
+  <!-- ===================== HEADER ===================== -->
+  <header>
+    <div class="container header-inner">
+      <a href="#" class="brand" aria-label="Centro de Tecnologia UFPB - Almoxarifado">
+        <div class="brand-logos">
+          <img src="https://res.cloudinary.com/dqmuoc3o0/image/upload/v1790945934/ct-logo_oa0oyk.png" alt="Logo Centro de Tecnologia" loading="eager" />
+          <div class="brand-divider"></div>
+          <img class="ufpb" src="https://res.cloudinary.com/dqmuoc3o0/image/upload/v1797251565/Bras%C3%A3o_UFPB_wfnox9.png" alt="Brasão UFPB" loading="eager" />
+        </div>
+        <div class="brand-text">
+          <span class="org">CENTRO DE TECNOLOGIA | UFPB</span>
+          <span class="sub">ALMOXARIFADO</span>
+        </div>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Navegação principal">
+        <a href="#visao-geral">Visão Geral</a>
+        <a href="#indicadores">Indicadores</a>
+        <a href="#relatorio">Relatório</a>
+        <a href="#documentos">Documentos</a>
+      </nav>
+
+      <button class="menu-btn" id="menuBtn" aria-label="Abrir menu" aria-expanded="false">
+        <i data-lucide="menu"></i>
+      </button>
+    </div>
+
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="#visao-geral">Visão Geral <i data-lucide="arrow-up-right"></i></a>
+      <a href="#indicadores">Indicadores <i data-lucide="arrow-up-right"></i></a>
+      <a href="#relatorio">Relatório <i data-lucide="arrow-up-right"></i></a>
+      <a href="#documentos">Documentos <i data-lucide="arrow-up-right"></i></a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================== HERO ===================== -->
+    <section class="hero" id="inicio">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="hero-eyebrow">
+            <span class="dot"></span>
+            <span class="eyebrow">Centro de Tecnologia | Universidade Federal da Paraíba</span>
+          </div>
+
+          <h1>
+            RELATÓRIO DE GESTÃO DE MATERIAIS
+            <span class="highlight">2026</span>
+          </h1>
+
+          <p class="hero-desc">
+            Transparência, controle e planejamento na gestão dos recursos materiais do Centro de Tecnologia.
+          </p>
+
+          <div class="hero-tag">
+            <i data-lucide="file-check-2"></i>
+            EXERCÍCIO 2026 | ALMOXARIFADO CT/UFPB
+          </div>
+
+          <div class="hero-actions">
+            <a href="#relatorio" class="btn btn-primary">
+              <i data-lucide="eye"></i>
+              VISUALIZAR RELATÓRIO
+            </a>
+            <a href="https://drive.google.com/file/d/1J8ej7ZvukPhrB9DviybB13YrgaRlvf5S/view?usp=sharing" target="_blank" rel="noopener" class="btn btn-outline">
+              <i data-lucide="download"></i>
+              BAIXAR RELATÓRIO PDF
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="report-mock">
+            <div class="mock-header">
+              <div class="mock-dots"><span></span><span></span><span></span></div>
+              <span class="mock-badge">2026</span>
+            </div>
+            <div class="mock-title">Relatório de Gestão de Materiais</div>
+            <div class="mock-sub">Almoxarifado CT/UFPB</div>
+            <div class="mock-chart"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="mock-metrics">
+              <div class="mock-metric">
+                <div class="v">453</div>
+                <div class="l">Bens recebidos</div>
+              </div>
+              <div class="mock-metric">
+                <div class="v">252</div>
+                <div class="l">Distribuições</div>
+              </div>
+              <div class="mock-metric">
+                <div class="v">97</div>
+                <div class="l">Consumo</div>
+              </div>
+              <div class="mock-metric">
+                <div class="v">577</div>
+                <div class="l">Água mineral</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="float-chip chip-1">
+            <i data-lucide="trending-up"></i>
+            <div>
+              <div class="t">Transparência</div>
+              <div class="s">Dados abertos</div>
+            </div>
+          </div>
+          <div class="float-chip chip-2">
+            <i data-lucide="shield-check"></i>
+            <div>
+              <div class="t">Controle</div>
+              <div class="s">Gestão pública</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider-glow"></div>
+
+    <!-- ===================== VISÃO GERAL / INDICADORES ===================== -->
+    <section class="section" id="visao-geral">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Visão Geral</span>
+          <h2>A gestão de materiais em números</h2>
+          <p>Uma visão consolidada das movimentações registradas pelo Almoxarifado do Centro de Tecnologia durante o exercício de 2026.</p>
+        </div>
+
+        <!-- Bens permanentes -->
+        <div class="metric-group-title reveal">
+          <span class="bar"></span>
+          Bens Permanentes
+        </div>
+        <div class="metrics-grid" id="indicadores">
+          <div class="metric-card reveal reveal-delay-1">
+            <div class="metric-icon"><i data-lucide="package-plus"></i></div>
+            <div class="metric-value" data-count="453">0</div>
+            <div class="metric-label">Bens recebidos</div>
+            <div class="metric-note">Entradas registradas em 2026</div>
+          </div>
+          <div class="metric-card reveal reveal-delay-2">
+            <div class="metric-icon"><i data-lucide="banknote"></i></div>
+            <div class="metric-value"><span class="prefix">R$</span><span data-count="482365.72" data-decimals="2">0,00</span></div>
+            <div class="metric-label">Valores informados nas entradas</div>
+            <div class="metric-note">Bens permanentes</div>
+          </div>
+          <div class="metric-card reveal reveal-delay-1">
+            <div class="metric-icon"><i data-lucide="package-check"></i></div>
+            <div class="metric-value" data-count="252">0</div>
+            <div class="metric-label">Bens distribuídos</div>
+            <div class="metric-note">Registros de distribuição</div>
+          </div>
+          <div class="metric-card reveal reveal-delay-2">
+            <div class="metric-icon"><i data-lucide="banknote"></i></div>
+            <div class="metric-value"><span class="prefix">R$</span><span data-count="292361.91" data-decimals="2">0,00</span></div>
+            <div class="metric-label">Valores informados nas distribuições</div>
+            <div class="metric-note">Bens permanentes</div>
+          </div>
+        </div>
+
+        <!-- Materiais de consumo -->
+        <div class="metric-group-title reveal">
+          <span class="bar"></span>
+          Materiais de Consumo
+        </div>
+        <div class="metrics-grid two-col">
+          <div class="metric-card reveal reveal-delay-1">
+            <div class="metric-icon"><i data-lucide="clipboard-list"></i></div>
+            <div class="metric-value" data-count="97">0</div>
+            <div class="metric-label">Registros de materiais de consumo</div>
+            <div class="metric-note">Saídas registradas em 2026</div>
+          </div>
+          <div class="metric-card reveal reveal-delay-2">
+            <div class="metric-icon"><i data-lucide="banknote"></i></div>
+            <div class="metric-value"><span class="prefix">R$</span><span data-count="27099.36" data-decimals="2">0,00</span></div>
+            <div class="metric-label">Valor total calculado</div>
+            <div class="metric-note">Materiais de consumo</div>
+          </div>
+        </div>
+
+        <!-- Água mineral -->
+        <div class="metric-group-title reveal">
+          <span class="bar"></span>
+          Água Mineral
+        </div>
+        <div class="metrics-grid two-col">
+          <div class="metric-card reveal reveal-delay-1">
+            <div class="metric-icon"><i data-lucide="droplets"></i></div>
+            <div class="metric-value" data-count="577">0</div>
+            <div class="metric-label">Registros de distribuição</div>
+            <div class="metric-note">Entregas registradas em 2026</div>
+          </div>
+          <div class="metric-card reveal reveal-delay-2">
+            <div class="metric-icon"><i data-lucide="coins"></i></div>
+            <div class="metric-value"><span class="prefix">R$</span><span data-count="10.89" data-decimals="2">0,00</span></div>
+            <div class="metric-label">Custo médio unitário informado</div>
+            <div class="metric-note">Não representa despesa total</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider-glow"></div>
+
+    <!-- ===================== GRÁFICOS ===================== -->
+    <section class="section" id="panorama">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Distribuição Visual</span>
+          <h2>Panorama das movimentações</h2>
+          <p>Comparativo das movimentações registradas pelo Almoxarifado no exercício de 2026.</p>
+        </div>
+
+        <div class="charts-grid">
+          <!-- Bens permanentes -->
+          <div class="chart-card reveal reveal-delay-1">
+            <div class="chart-card-head">
+              <div class="ic"><i data-lucide="package"></i></div>
+              <h3>Bens Permanentes</h3>
+            </div>
+            <p class="desc">Entradas e distribuições em unidades</p>
+            <div class="chart-wrap">
+              <canvas id="chartPermanentes" aria-label="Gráfico de bens permanentes"></canvas>
+            </div>
+            <div class="chart-stats">
+              <div class="chart-stat">
+                <span class="v">453</span>
+                <span class="l">Entradas</span>
+              </div>
+              <div class="chart-stat">
+                <span class="v cyan">252</span>
+                <span class="l">Distribuições</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Materiais de consumo -->
+          <div class="chart-card reveal reveal-delay-2">
+            <div class="chart-card-head">
+              <div class="ic"><i data-lucide="clipboard-list"></i></div>
+              <h3>Materiais de Consumo</h3>
+            </div>
+            <p class="desc">Registros e valor total calculado</p>
+            <div class="chart-wrap short">
+              <canvas id="chartConsumo" aria-label="Gráfico de materiais de consumo"></canvas>
+            </div>
+            <div class="chart-stats">
+              <div class="chart-stat">
+                <span class="v">97</span>
+                <span class="l">Registros</span>
+              </div>
+              <div class="chart-stat">
+                <span class="v cyan">R$ 27.099,36</span>
+                <span class="l">Valor total</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Água mineral -->
+          <div class="chart-card reveal reveal-delay-3">
+            <div class="chart-card-head">
+              <div class="ic"><i data-lucide="droplets"></i></div>
+              <h3>Água Mineral</h3>
+            </div>
+            <p class="desc">Distribuição e custo médio unitário</p>
+            <div class="chart-wrap short">
+              <canvas id="chartAgua" aria-label="Gráfico de água mineral"></canvas>
+            </div>
+            <div class="chart-stats">
+              <div class="chart-stat">
+                <span class="v">577</span>
+                <span class="l">Registros</span>
+              </div>
+              <div class="chart-stat">
+                <span class="v cyan">R$ 10,89</span>
+                <span class="l">Custo médio unit.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider-glow"></div>
+
+    <!-- ===================== SOBRE O RELATÓRIO ===================== -->
+    <section class="section about-section" id="sobre">
+      <div class="container">
+        <div class="reveal">
+          <span class="eyebrow">Sobre o Relatório</span>
+          <h2 class="about-lead">Muito além do controle de estoque. <span>Uma gestão orientada por dados.</span></h2>
+          <p class="about-text">
+            O Relatório de Gestão de Materiais 2026 apresenta uma visão organizada das movimentações de bens permanentes, materiais de consumo e distribuição de água mineral no âmbito do Centro de Tecnologia da UFPB.
+          </p>
+          <p class="about-text">
+            O documento reúne informações gerenciais e registros operacionais, contribuindo para a transparência administrativa, o acompanhamento das movimentações e o aprimoramento dos processos de controle e planejamento de materiais.
+          </p>
+        </div>
+
+        <div class="pillars-grid">
+          <div class="pillar-card reveal reveal-delay-1">
+            <div class="ic"><i data-lucide="shield"></i></div>
+            <h4>Governança</h4>
+            <p>Organização e responsabilidade na gestão dos recursos públicos.</p>
+          </div>
+          <div class="pillar-card reveal reveal-delay-2">
+            <div class="ic"><i data-lucide="eye"></i></div>
+            <h4>Transparência</h4>
+            <p>Disponibilização de informações para consulta e acompanhamento.</p>
+          </div>
+          <div class="pillar-card reveal reveal-delay-3">
+            <div class="ic"><i data-lucide="clipboard-check"></i></div>
+            <h4>Controle</h4>
+            <p>Acompanhamento dos registros de entrada, distribuição e consumo.</p>
+          </div>
+          <div class="pillar-card reveal reveal-delay-1">
+            <div class="ic"><i data-lucide="lightbulb"></i></div>
+            <h4>Inovação</h4>
+            <p>Utilização de ferramentas digitais para aprimorar a gestão administrativa.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== PRÉ-VISUALIZAÇÃO DO RELATÓRIO ===================== -->
+    <section class="section viewer-section" id="relatorio">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Pré-visualização</span>
+          <h2>Explore o relatório completo</h2>
+          <p>Consulte o documento oficial diretamente nesta página.</p>
+        </div>
+
+        <div class="pdf-frame-wrap reveal">
+          <div class="pdf-frame-top">
+            <div class="file">
+              <i data-lucide="file-text"></i>
+              Relatório de Gestão de Materiais 2026.pdf
+            </div>
+            <div class="actions">
+              <a href="https://drive.google.com/file/d/1J8ej7ZvukPhrB9DviybB13YrgaRlvf5S/view?usp=sharing" target="_blank" rel="noopener">
+                <i data-lucide="external-link"></i>
+                Abrir
+              </a>
+            </div>
+          </div>
+
+          <iframe
+            id="pdfFrame"
+            class="pdf-frame"
+            src="https://drive.google.com/file/d/1J8ej7ZvukPhrB9DviybB13YrgaRlvf5S/preview"
+            allow="autoplay"
+            title="Pré-visualização do Relatório de Gestão de Materiais 2026"
+            loading="lazy"
+          ></iframe>
+
+          <div class="pdf-fallback" id="pdfFallback">
+            <div class="ic"><i data-lucide="file-warning"></i></div>
+            <p>Não foi possível carregar a pré-visualização incorporada. Você pode abrir o documento diretamente no Google Drive.</p>
+            <a href="https://drive.google.com/file/d/1J8ej7ZvukPhrB9DviybB13YrgaRlvf5S/view?usp=sharing" target="_blank" rel="noopener" class="btn btn-outline">
+              <i data-lucide="external-link"></i>
+              Abrir no Google Drive
+            </a>
+          </div>
+        </div>
+
+        <div class="viewer-cta reveal">
+          <a href="https://drive.google.com/file/d/1J8ej7ZvukPhrB9DviybB13YrgaRlvf5S/view?usp=sharing" target="_blank" rel="noopener" class="btn btn-primary">
+            <i data-lucide="download"></i>
+            BAIXAR RELATÓRIO COMPLETO
+          </a>
+          <a href="https://drive.google.com/file/d/1J8ej7ZvukPhrB9DviybB13YrgaRlvf5S/view?usp=sharing" target="_blank" rel="noopener" class="btn btn-ghost">
+            <i data-lucide="external-link"></i>
+            Visualizar no Google Drive
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== CENTRAL DE DOCUMENTOS ===================== -->
+    <section class="section docs-section" id="documentos">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Central de Documentos</span>
+          <h2>Documentos e dados da gestão</h2>
+          <p>Acesse os documentos utilizados na apresentação dos resultados de 2026.</p>
+        </div>
+
+        <div class="docs-grid">
+          <!-- Documento 01 -->
+          <div class="doc-card reveal reveal-delay-1">
+            <div class="doc-num">Documento 01</div>
+            <div class="ic"><i data-lucide="file-text"></i></div>
+            <h3>Relatório de Gestão de Materiais 2026</h3>
+            <p>Documento institucional com a apresentação das informações e dos resultados da gestão de materiais do Centro de Tecnologia.</p>
+            <div class="doc-meta">
+              <span class="tag">PDF</span>
+              <span>Documento oficial</span>
+            </div>
+            <a href="https://drive.google.com/file/d/1J8ej7ZvukPhrB9DviybB13YrgaRlvf5S/view?usp=sharing" target="_blank" rel="noopener" class="btn btn-primary">
+              <i data-lucide="download"></i>
+              BAIXAR RELATÓRIO
+            </a>
+          </div>
+
+          <!-- Documento 02 -->
+          <div class="doc-card reveal reveal-delay-2">
+            <div class="doc-num">Documento 02</div>
+            <div class="ic"><i data-lucide="table-2"></i></div>
+            <h3>Planilha de Movimentações 2026</h3>
+            <p>Base de dados com os registros operacionais de entradas, distribuições de bens permanentes, materiais de consumo e água mineral.</p>
+            <div class="doc-meta">
+              <span class="tag">XLSX</span>
+              <span>Base de dados</span>
+            </div>
+            <a href="https://docs.google.com/spreadsheets/d/e/2PACX-1vQ_pQKbR3srKxpiLoImZ2JZvuofDU9EXEqq62qsFCjXUYYE7qrCHq0GQI5Oolw46w/pub?output=xlsx" target="_blank" rel="noopener" class="btn btn-outline">
+              <i data-lucide="download"></i>
+              BAIXAR PLANILHA
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ESTRUTURA DA PLANILHA ===================== -->
+    <section class="section sheet-section" id="estrutura">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Estrutura da Planilha</span>
+          <h2>Seis módulos de dados</h2>
+          <p>A planilha de movimentações é organizada em seções que detalham os registros operacionais do exercício.</p>
+        </div>
+
+        <div class="sheet-tabs">
+          <div class="sheet-tab reveal reveal-delay-1">
+            <span class="n">01</span>
+            Resumo Gerencial
+            <i data-lucide="chevron-right"></i>
+          </div>
+          <div class="sheet-tab reveal reveal-delay-2">
+            <span class="n">02</span>
+            Notas Explicativas
+            <i data-lucide="chevron-right"></i>
+          </div>
+          <div class="sheet-tab reveal reveal-delay-3">
+            <span class="n">03</span>
+            Entradas de Permanentes 2026
+            <i data-lucide="chevron-right"></i>
+          </div>
+          <div class="sheet-tab reveal reveal-delay-1">
+            <span class="n">04</span>
+            Saída de Permanentes 2026
+            <i data-lucide="chevron-right"></i>
+          </div>
+          <div class="sheet-tab reveal reveal-delay-2">
+            <span class="n">05</span>
+            Saídas de Consumo
+            <i data-lucide="chevron-right"></i>
+          </div>
+          <div class="sheet-tab reveal reveal-delay-3">
+            <span class="n">06</span>
+            Água Mineral
+            <i data-lucide="chevron-right"></i>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== NOTA DE TRANSPARÊNCIA ===================== -->
+    <section class="section note-section" id="nota">
+      <div class="container">
+        <div class="note-box reveal">
+          <div class="note-head">
+            <i data-lucide="info"></i>
+            <h3>Nota metodológica</h3>
+          </div>
+          <p>
+            Os indicadores apresentados nesta página foram extraídos dos registros operacionais disponibilizados na planilha de movimentações de materiais de 2026.
+          </p>
+          <p>
+            Esses dados constituem instrumentos auxiliares de controle administrativo e gerencial e não substituem os saldos oficiais do SIAFI/SIPAC, o inventário físico, o razão contábil ou as demonstrações contábeis da UFPB.
+          </p>
+          <p>
+            A distribuição de bens permanentes representa movimentação de guarda ou localização, não significando, isoladamente, baixa contábil.
+          </p>
+          <p>
+            O custo médio unitário informado para a água mineral não permite apurar a despesa total sem a respectiva quantidade por entrega.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer>
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-logos">
+          <img src="https://res.cloudinary.com/dqmuoc3o0/image/upload/v1790945934/ct-logo_oa0oyk.png" alt="Logo Centro de Tecnologia" loading="lazy" />
+          <div class="div"></div>
+          <img class="ufpb" src="https://res.cloudinary.com/dqmuoc3o0/image/upload/v1797251565/Bras%C3%A3o_UFPB_wfnox9.png" alt="Brasão UFPB" loading="lazy" />
+        </div>
+        <div class="footer-info">
+          <div class="org">CENTRO DE TECNOLOGIA — UFPB</div>
+          <div class="sub">ALMOXARIFADO</div>
+          <div class="desc">
+            Relatório de Gestão de Materiais | Exercício 2026<br />
+            Universidade Federal da Paraíba.
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-phrase">
+        Gestão responsável, transparência e inovação a serviço da comunidade acadêmica.
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Centro de Tecnologia — UFPB. Todos os direitos reservados.</span>
+        <span>Almoxarifado CT/UFPB | Relatório de Gestão de Materiais</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================== SCRIPTS ===================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+      /* ---------- Lucide Icons ---------- */
+      if (window.lucide) lucide.createIcons();
+
+      /* ---------- Mobile Menu ---------- */
+      const menuBtn = document.getElementById('menuBtn');
+      const mobileMenu = document.getElementById('mobileMenu');
+      let menuOpen = false;
+
+      menuBtn.addEventListener('click', function () {
+        menuOpen = !menuOpen;
+        mobileMenu.classList.toggle('open', menuOpen);
+        menuBtn.setAttribute('aria-expanded', menuOpen);
+        menuBtn.innerHTML = menuOpen
+          ? '<i data-lucide="x"></i>'
+          : '<i data-lucide="menu"></i>';
+        if (window.lucide) lucide.createIcons();
+      });
+
+      mobileMenu.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () {
+          menuOpen = false;
+          mobileMenu.classList.remove('open');
+          menuBtn.setAttribute('aria-expanded', 'false');
+          menuBtn.innerHTML = '<i data-lucide="menu"></i>';
+          if (window.lucide) lucide.createIcons();
+        });
+      });
+
+      /* ---------- Reveal on Scroll ---------- */
+      const revealEls = document.querySelectorAll('.reveal');
+      const revealObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+      revealEls.forEach(function (el) { revealObserver.observe(el); });
+
+      /* ---------- Count-up Animation ---------- */
+      function animateCount(el) {
+        const target = parseFloat(el.getAttribute('data-count'));
+        const decimals = parseInt(el.getAttribute('data-decimals') || '0', 10);
+        const duration = 1600;
+        const start = performance.now();
+        const startVal = 0;
+
+        function formatNumber(n) {
+          if (decimals > 0) {
+            return n.toLocaleString('pt-BR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+          }
+          return Math.round(n).toLocaleString('pt-BR');
+        }
+
+        function step(now) {
+          const progress = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const current = startVal + (target - startVal) * eased;
+          el.textContent = formatNumber(current);
+          if (progress < 1) {
+            requestAnimationFrame(step);
+          } else {
+            el.textContent = formatNumber(target);
+          }
+        }
+        requestAnimationFrame(step);
+      }
+
+      const countEls = document.querySelectorAll('[data-count]');
+      const countObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            animateCount(entry.target);
+            countObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.4 });
+
+      countEls.forEach(function (el) { countObserver.observe(el); });
+
+      /* ---------- Chart.js Defaults ---------- */
+      if (window.Chart) {
+        Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+        Chart.defaults.font.size = 11;
+        Chart.defaults.color = 'rgba(248,250,252,.65)';
+        Chart.defaults.borderColor = 'rgba(248,250,252,.08)';
+      }
+
+      const chartInstances = [];
+
+      function createCharts() {
+        if (!window.Chart) return;
+
+        /* --- Gráfico 1: Bens Permanentes (barras horizontais) --- */
+        const ctxPerm = document.getElementById('chartPermanentes');
+        if (ctxPerm) {
+          const chartPerm = new Chart(ctxPerm, {
+            type: 'bar',
+            data: {
+              labels: ['Entradas', 'Distribuições'],
+              datasets: [{
+                label: 'Unidades',
+                data: [453, 252],
+                backgroundColor: [
+                  'rgba(0,245,212,.75)',
+                  'rgba(30,64,175,.85)'
+                ],
+                borderColor: [
+                  '#00F5D4',
+                  '#3B82F6'
+                ],
+                borderWidth: 1,
+                borderRadius: 8,
+                barThickness: 42
+              }]
+            },
+            options: {
+              indexAxis: 'y',
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  backgroundColor: '#1E293B',
+                  borderColor: 'rgba(0,245,212,.3)',
+                  borderWidth: 1,
+                  titleColor: '#F8FAFC',
+                  bodyColor: 'rgba(248,250,252,.85)',
+                  padding: 10,
+                  displayColors: false,
+                  callbacks: {
+                    label: function (ctx) { return ctx.parsed.x + ' unidades'; }
+                  }
+                }
+              },
+              scales: {
+                x: {
+                  beginAtZero: true,
+                  max: 500,
+                  grid: { color: 'rgba(248,250,252,.06)' },
+                  ticks: { color: 'rgba(248,250,252,.5)', font: { size: 10 } }
+                },
+                y: {
+                  grid: { display: false },
+                  ticks: { color: 'rgba(248,250,252,.75)', font: { size: 12, weight: '600' } }
+                }
+              }
+            }
+          });
+          chartInstances.push(chartPerm);
+        }
+
+        /* --- Gráfico 2: Materiais de Consumo (doughnut / indicador) --- */
+        const ctxConsumo = document.getElementById('chartConsumo');
+        if (ctxConsumo) {
+          const chartConsumo = new Chart(ctxConsumo, {
+            type: 'doughnut',
+            data: {
+              labels: ['Registros', 'Valor (R$)'],
+              datasets: [{
+                data: [97, 27099.36],
+                backgroundColor: ['rgba(0,245,212,.7)', 'rgba(30,64,175,.8)'],
+                borderColor: ['#00F5D4', '#3B82F6'],
+                borderWidth: 2,
+                hoverOffset: 6
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '65%',
+              plugins: {
+                legend: {
+                  position: 'bottom',
+                  labels: {
+                    color: 'rgba(248,250,252,.7)',
+                    padding: 14,
+                    boxWidth: 12,
+                    boxHeight: 12,
+                    font: { size: 10, weight: '600' }
+                  }
+                },
+                tooltip: {
+                  backgroundColor: '#1E293B',
+                  borderColor: 'rgba(0,245,212,.3)',
+                  borderWidth: 1,
+                  titleColor: '#F8FAFC',
+                  bodyColor: 'rgba(248,250,252,.85)',
+                  padding: 10
+                }
+              }
+            }
+          });
+          chartInstances.push(chartConsumo);
+        }
+
+        /* --- Gráfico 3: Água Mineral (barra simples) --- */
+        const ctxAgua = document.getElementById('chartAgua');
+        if (ctxAgua) {
+          const chartAgua = new Chart(ctxAgua, {
+            type: 'bar',
+            data: {
+              labels: ['Registros', 'Custo médio (R$)'],
+              datasets: [{
+                label: 'Indicador',
+                data: [577, 10.89],
+                backgroundColor: [
+                  'rgba(0,245,212,.75)',
+                  'rgba(125,211,252,.75)'
+                ],
+                borderColor: ['#00F5D4', '#7DD3FC'],
+                borderWidth: 1,
+                borderRadius: 8,
+                barThickness: 36
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  backgroundColor: '#1E293B',
+                  borderColor: 'rgba(0,245,212,.3)',
+                  borderWidth: 1,
+                  titleColor: '#F8FAFC',
+                  bodyColor: 'rgba(248,250,252,.85)',
+                  padding: 10,
+                  displayColors: false,
+                  callbacks: {
+                    label: function (ctx) {
+                      if (ctx.dataIndex === 0) return ctx.parsed.y + ' registros';
+                      return 'R$ ' + ctx.parsed.y.toFixed(2).replace('.', ',');
+                    }
+                  }
+                }
+              },
+              scales: {
+                y: {
+                  beginAtZero: true,
+                  type: 'logarithmic',
+                  grid: { color: 'rgba(248,250,252,.06)' },
+                  ticks: {
+                    color: 'rgba(248,250,252,.5)',
+                    font: { size: 10 },
+                    callback: function (value) {
+                      if (value === 1 || value === 10 || value === 100 || value === 1000) return value;
+                      return '';
+                    }
+                  }
+                },
+                x: {
+                  grid: { display: false },
+                  ticks: { color: 'rgba(248,250,252,.75)', font: { size: 11, weight: '600' } }
+                }
+              }
+            }
+          });
+          chartInstances.push(chartAgua);
+        }
+      }
+
+      /* Criar gráficos quando estiverem visíveis */
+      const chartSection = document.getElementById('panorama');
+      if (chartSection && 'IntersectionObserver' in window) {
+        const chartObserver = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              createCharts();
+              chartObserver.disconnect();
+            }
+          });
+        }, { threshold: 0.15 });
+        chartObserver.observe(chartSection);
+      } else {
+        createCharts();
+      }
+
+      /* ---------- PDF Fallback ---------- */
+      const pdfFrame = document.getElementById('pdfFrame');
+      const pdfFallback = document.getElementById('pdfFallback');
+
+      if (pdfFrame) {
+        // Timeout: se o iframe não carregar em 8s, mostrar fallback
+        const pdfTimeout = setTimeout(function () {
+          // Verifica se o iframe parece vazio ou bloqueado
+          try {
+            // Não é possível acessar conteúdo cross-origin, então usamos heurística
+            if (pdfFrame.offsetHeight < 50) {
+              pdfFrame.style.display = 'none';
+              pdfFallback.classList.add('show');
+            }
+          } catch (e) {
+            // Cross-origin, assume que carregou
+          }
+        }, 8000);
+
+        pdfFrame.addEventListener('load', function () {
+          clearTimeout(pdfTimeout);
+        });
+
+        pdfFrame.addEventListener('error', function () {
+          clearTimeout(pdfTimeout);
+          pdfFrame.style.display = 'none';
+          pdfFallback.classList.add('show');
+        });
+      }
+
+    });
+  </script>
+</body>
+</html>
