@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#12386B" />
+  <meta name="theme-color" content="#0A2444" />
   <meta name="description" content="Relatório de Gestão de Materiais 2026 do Almoxarifado do Centro de Tecnologia da UFPB — visão consolidada das movimentações de materiais e bens no exercício de 2026." />
   <title>Relatório de Gestão de Materiais 2026 | Almoxarifado CT/UFPB</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
@@ -18,7 +18,6 @@
     /* ===================== RESET & BASE ===================== */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      /* Paleta institucional harmonizada — azul escuro como cor principal */
       --blue-900: #0A2444;
       --blue-800: #12386B;
       --blue-700: #1D4E89;
@@ -53,6 +52,9 @@
       --header-h: 68px;
       --shadow: 0 1px 3px rgba(10,36,68,.06), 0 1px 2px rgba(10,36,68,.04);
       --shadow-lg: 0 14px 34px -14px rgba(10,36,68,.30);
+      --shadow-glow: 0 0 0 1px rgba(42,99,168,.12), 0 8px 30px -8px rgba(42,99,168,.30);
+      --glass: rgba(255,255,255,.82);
+      --glass-border: rgba(255,255,255,.55);
     }
     html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
     body {
@@ -63,6 +65,7 @@
       font-weight: 400;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
+      padding-bottom: env(safe-area-inset-bottom);
     }
     img { max-width: 100%; display: block; }
     a { color: inherit; text-decoration: none; }
@@ -79,6 +82,131 @@
     .section-head h2 { font-size: clamp(1.5rem, 4.5vw, 2.1rem); margin: 8px 0 10px; }
     .section-head p { color: var(--text-dim); font-size: .96rem; }
     .divider { height: 1px; background: var(--border); }
+
+    /* ===================== SPLASH SCREEN ===================== */
+    .splash {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+      background:
+        radial-gradient(ellipse 80% 70% at 70% 20%, rgba(42,99,168,.35), transparent 60%),
+        radial-gradient(ellipse 60% 60% at 10% 90%, rgba(201,162,39,.18), transparent 60%),
+        linear-gradient(160deg, #071A33 0%, #0A2444 40%, #12386B 100%);
+      padding: 24px;
+      transition: opacity .6s ease, visibility .6s ease;
+    }
+    .splash.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, black, transparent 90%);
+      -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, black, transparent 90%);
+    }
+    .splash-card {
+      position: relative; z-index: 2;
+      width: 100%; max-width: 560px;
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 24px;
+      padding: 32px 26px 28px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 30px 80px -20px rgba(0,0,0,.60), inset 0 1px 0 rgba(255,255,255,.16);
+      text-align: center;
+      animation: splashIn .7s cubic-bezier(.22,1,.36,1) both;
+    }
+    @keyframes splashIn {
+      from { opacity: 0; transform: translateY(24px) scale(.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .splash-logos {
+      display: flex; align-items: center; justify-content: center; gap: 14px;
+      margin-bottom: 22px;
+    }
+    .splash-logos img { height: 40px; width: auto; object-fit: contain; filter: brightness(0) invert(1); opacity: .95; }
+    .splash-logos img.ufpb { height: 46px; }
+    .splash-logos .sdiv { width: 1px; height: 34px; background: rgba(255,255,255,.25); }
+    .splash-greeting {
+      font-size: clamp(1.6rem, 6vw, 2.2rem);
+      font-weight: 900; letter-spacing: -.03em;
+      color: #fff; margin-bottom: 6px;
+    }
+    .splash-greeting .emoji { display: inline-block; animation: wave 2.4s ease-in-out infinite; transform-origin: 70% 70%; }
+    @keyframes wave {
+      0%, 60%, 100% { transform: rotate(0deg); }
+      10%, 30% { transform: rotate(14deg); }
+      20%, 40% { transform: rotate(-8deg); }
+      50% { transform: rotate(10deg); }
+    }
+    .splash-sub {
+      font-size: .78rem; font-weight: 600; letter-spacing: .14em;
+      text-transform: uppercase; color: var(--gold-light);
+      margin-bottom: 22px;
+    }
+    .splash-notice {
+      background: rgba(201,162,39,.12);
+      border: 1px solid rgba(201,162,39,.35);
+      border-radius: 14px;
+      padding: 16px 18px;
+      text-align: left;
+      margin-bottom: 22px;
+    }
+    .splash-notice .nt-head {
+      display: flex; align-items: center; gap: 8px;
+      font-size: .72rem; font-weight: 800; letter-spacing: .10em;
+      text-transform: uppercase; color: var(--gold-light);
+      margin-bottom: 8px;
+    }
+    .splash-notice .nt-head svg { width: 16px; height: 16px; }
+    .splash-notice p {
+      font-size: .82rem; line-height: 1.55; color: rgba(255,255,255,.88);
+    }
+    .splash-notice p strong { color: #fff; }
+    .splash-actions { display: flex; flex-direction: column; gap: 10px; }
+    .splash-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      font-size: .86rem; font-weight: 700;
+      padding: 14px 18px; border-radius: 12px;
+      min-height: 48px;
+      transition: transform .18s ease, box-shadow .25s ease, background .25s ease;
+    }
+    .splash-btn svg { width: 17px; height: 17px; }
+    .splash-btn-primary {
+      background: linear-gradient(135deg, var(--gold), #E0B93A);
+      color: #1A1500;
+      box-shadow: 0 10px 28px -10px rgba(201,162,39,.75);
+    }
+    .splash-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 34px -10px rgba(201,162,39,.9); }
+    .splash-btn-ghost {
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.25);
+      color: #fff;
+    }
+    .splash-btn-ghost:hover { background: rgba(255,255,255,.16); transform: translateY(-2px); }
+    .splash-foot {
+      margin-top: 18px;
+      font-size: .66rem; color: rgba(255,255,255,.45);
+      letter-spacing: .04em;
+    }
+    .splash-progress {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+      background: rgba(255,255,255,.08);
+      border-radius: 0 0 24px 24px;
+      overflow: hidden;
+    }
+    .splash-progress i {
+      display: block; height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--gold), #E0B93A);
+      animation: splashBar 1.8s ease-in-out forwards;
+    }
+    @keyframes splashBar { to { width: 100%; } }
+
+    @media (min-width: 640px) {
+      .splash-actions { flex-direction: row; }
+      .splash-actions .splash-btn { flex: 1; }
+    }
 
     /* ===================== HEADER ===================== */
     header {
@@ -167,6 +295,11 @@
     .hero-eyebrow .dot {
       width: 8px; height: 8px; border-radius: 50%; background: var(--blue-600);
       box-shadow: 0 0 0 4px rgba(42,99,168,.18);
+      animation: pulseDot 2.2s ease-in-out infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { box-shadow: 0 0 0 4px rgba(42,99,168,.18); }
+      50% { box-shadow: 0 0 0 8px rgba(42,99,168,.08); }
     }
     .hero h1 {
       font-size: clamp(1.8rem, 6.5vw, 3rem);
@@ -178,6 +311,9 @@
       color: var(--blue-700);
       font-size: clamp(3rem, 15vw, 5.5rem);
       letter-spacing: -.04em;
+      background: linear-gradient(135deg, var(--blue-700), var(--blue-500));
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
     .hero-desc {
       margin: 20px 0 24px; color: var(--text-dim);
@@ -199,6 +335,7 @@
       padding: 14px 20px; border-radius: 10px;
       transition: transform .18s ease, box-shadow .25s ease, background .25s ease, border-color .25s;
       min-height: 48px; text-align: center;
+      position: relative; overflow: hidden;
     }
     .btn svg { width: 17px; height: 17px; flex-shrink: 0; }
     .btn-primary {
@@ -230,6 +367,11 @@
       border-top: 4px solid var(--blue-700);
       border-radius: 16px; padding: 20px;
       box-shadow: var(--shadow-lg);
+      animation: floatMock 6s ease-in-out infinite;
+    }
+    @keyframes floatMock {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
     }
     .mock-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
     .mock-dots { display: flex; gap: 5px; }
@@ -251,13 +393,15 @@
     .mock-chart i {
       flex: 1; display: block; border-radius: 3px 3px 0 0;
       background: linear-gradient(180deg, var(--blue-600), rgba(42,99,168,.30));
+      animation: barGrow 1.4s ease both;
     }
-    .mock-chart i:nth-child(1){height:35%;}
-    .mock-chart i:nth-child(2){height:60%;}
-    .mock-chart i:nth-child(3){height:45%;}
-    .mock-chart i:nth-child(4){height:80%;}
-    .mock-chart i:nth-child(5){height:55%;}
-    .mock-chart i:nth-child(6){height:95%;}
+    .mock-chart i:nth-child(1){height:35%; animation-delay:.1s;}
+    .mock-chart i:nth-child(2){height:60%; animation-delay:.2s;}
+    .mock-chart i:nth-child(3){height:45%; animation-delay:.3s;}
+    .mock-chart i:nth-child(4){height:80%; animation-delay:.4s;}
+    .mock-chart i:nth-child(5){height:55%; animation-delay:.5s;}
+    .mock-chart i:nth-child(6){height:95%; animation-delay:.6s;}
+    @keyframes barGrow { from { transform: scaleY(.2); opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
     .mock-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .mock-metric {
       background: var(--surface-alt); border: 1px solid var(--border);
@@ -623,18 +767,41 @@
     .footer-info .org { font-size: .76rem; font-weight: 700; letter-spacing: .1em; color: #fff; }
     .footer-info .sub { font-size: .66rem; color: var(--gold-light); font-weight: 600; letter-spacing: .14em; margin-top: 2px; }
     .footer-info .desc { font-size: .74rem; color: rgba(255,255,255,.65); margin-top: 8px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .footer-links a {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: .7rem; font-weight: 600; color: rgba(255,255,255,.8);
+      padding: 6px 10px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.05);
+      transition: background .2s, border-color .2s;
+    }
+    .footer-links a:hover { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.35); }
+    .footer-links a svg { width: 13px; height: 13px; color: var(--gold); }
     .footer-phrase {
       font-size: .84rem; font-weight: 600; color: rgba(255,255,255,.85);
       padding: 16px 0; border-top: 1px solid rgba(255,255,255,.15); border-bottom: 1px solid rgba(255,255,255,.15);
       text-align: center;
     }
+    .footer-disclaimer {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(201,162,39,.10);
+      border: 1px solid rgba(201,162,39,.28);
+      font-size: .72rem;
+      color: rgba(255,255,255,.82);
+      display: flex; align-items: flex-start; gap: 10px;
+    }
+    .footer-disclaimer svg { width: 18px; height: 18px; color: var(--gold); flex-shrink: 0; margin-top: 1px; }
+    .footer-disclaimer strong { color: #fff; }
     .footer-bottom {
       display: flex; flex-direction: column; gap: 6px;
       padding-top: 18px; font-size: .66rem; color: rgba(255,255,255,.55);
       text-align: center;
     }
     @media (min-width: 800px) {
-      .footer-top { flex-direction: row; align-items: center; justify-content: space-between; }
+      .footer-top { flex-direction: row; align-items: flex-start; justify-content: space-between; }
       .footer-bottom { flex-direction: row; justify-content: space-between; text-align: left; }
     }
 
@@ -652,9 +819,175 @@
     ::-webkit-scrollbar-track { background: var(--bg); }
     ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 5px; }
     ::-webkit-scrollbar-thumb:hover { background: var(--text-faint); }
+
+    /* ===================== APP-LIKE MOBILE ===================== */
+    @media (max-width: 899px) {
+      :root { --header-h: 60px; }
+      body { background: #F2F5FA; }
+      .section { padding: 48px 0; }
+      .container { padding: 0 16px; }
+      .hero { padding: 36px 0 44px; }
+      .hero h1 { font-size: clamp(1.6rem, 7vw, 2.2rem); }
+      .hero h1 .highlight { font-size: clamp(2.6rem, 16vw, 4rem); }
+      .hero-actions .btn { width: 100%; }
+      .metric-card { border-radius: 16px; }
+      .chart-card { border-radius: 16px; }
+      .doc-card { border-radius: 16px; }
+      .table-wrap { border-radius: 16px; }
+      .toolbar { border-radius: 16px; padding: 12px; }
+      .toolbar .filter-group select,
+      .toolbar .filter-group input[type="number"] { flex: 1 1 calc(50% - 8px); min-width: 0; }
+      .toolbar .search-wrap { width: 100%; }
+      .toolbar .btn-clear { flex: 1 1 100%; }
+      .pdf-frame { height: 64vh; min-height: 360px; }
+      .footer-top { gap: 16px; }
+      .splash-card { padding: 24px 18px 22px; border-radius: 20px; }
+      .splash-notice { padding: 14px 14px; }
+      .splash-notice p { font-size: .8rem; }
+      .metrics-grid { gap: 10px; }
+      .metric-card { padding: 16px; }
+      .metric-value { font-size: clamp(1.4rem, 7vw, 1.9rem); }
+      .doc-card { padding: 18px; }
+      .contact-card { padding: 14px; }
+      .pillar-card { padding: 16px; }
+      .alert-card { padding: 14px; }
+      .note-box { padding: 16px; }
+      .charts-grid { gap: 14px; }
+      .chart-wrap { height: 200px; }
+      .chart-wrap.tall { height: 250px; }
+      .chart-card { padding: 16px; }
+      .section-head { margin-bottom: 24px; }
+      .section-head h2 { font-size: clamp(1.3rem, 6vw, 1.7rem); }
+      .toolbar .filter-group select,
+      .toolbar .filter-group input[type="number"] { font-size: .8rem; }
+      .pagination { padding: 12px; }
+      .pagination button { min-width: 32px; height: 32px; font-size: .74rem; }
+      .pdf-frame-top { padding: 10px 12px; }
+      .pdf-frame-top .file { font-size: .7rem; }
+      .pdf-frame-top .actions a { font-size: .64rem; padding: 5px 8px; }
+      .hero-visual { display: none; }
+      .footer-disclaimer { font-size: .68rem; padding: 12px; }
+      .brand-text .org { font-size: .56rem; }
+      .brand-text .sub { font-size: .5rem; }
+      .brand-logos img { height: 28px; }
+      .brand-logos img.ufpb { height: 30px; }
+      .menu-btn { width: 38px; height: 38px; }
+      .mobile-menu { padding: 10px 16px 20px; }
+      .mobile-menu a { padding: 14px 2px; font-size: .92rem; }
+      .footer-logos img { height: 32px; }
+      .footer-logos img.ufpb { height: 36px; }
+      .footer-phrase { font-size: .76rem; padding: 12px 0; }
+      .footer-bottom { font-size: .6rem; }
+    }
+
+    /* ===================== EXTRA TECH EFFECTS ===================== */
+    .glow-line {
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--blue-600), var(--gold), var(--blue-600), transparent);
+      background-size: 200% 100%;
+      animation: glowShift 4s linear infinite;
+      opacity: .6;
+    }
+    @keyframes glowShift {
+      0% { background-position: 0% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .shimmer {
+      position: relative;
+      overflow: hidden;
+    }
+    .shimmer::after {
+      content: "";
+      position: absolute; inset: 0;
+      background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.35) 50%, transparent 60%);
+      transform: translateX(-120%);
+      animation: shimmerMove 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes shimmerMove {
+      0% { transform: translateX(-120%); }
+      60%, 100% { transform: translateX(120%); }
+    }
+    .tech-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .62rem; font-weight: 700;
+      letter-spacing: .08em;
+      color: var(--blue-700);
+      background: var(--blue-050);
+      border: 1px solid rgba(42,99,168,.18);
+      padding: 4px 9px; border-radius: 999px;
+    }
+    .tech-badge svg { width: 12px; height: 12px; }
+    .kpi-strip {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin-top: 20px;
+    }
+    .kpi-strip .kpi {
+      flex: 1 1 auto;
+      min-width: 120px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .kpi-strip .kpi .kv {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .92rem; font-weight: 700; color: var(--blue-800);
+    }
+    .kpi-strip .kpi .kl {
+      font-size: .62rem; font-weight: 600; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--text-faint);
+    }
+    .info-banner {
+      display: flex; align-items: flex-start; gap: 10px;
+      background: linear-gradient(135deg, rgba(42,99,168,.08), rgba(201,162,39,.06));
+      border: 1px solid rgba(42,99,168,.18);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: .8rem;
+      color: var(--text-dim);
+    }
+    .info-banner svg { width: 18px; height: 18px; color: var(--blue-700); flex-shrink: 0; margin-top: 1px; }
+    .info-banner strong { color: var(--blue-800); }
   </style>
 </head>
 <body>
+
+  <!-- ===================== SPLASH SCREEN ===================== -->
+  <div class="splash" id="splashScreen" role="dialog" aria-modal="true" aria-label="Aviso inicial">
+    <div class="splash-card">
+      <div class="splash-logos">
+        <img src="https://res.cloudinary.com/dqmuoc3o0/image/upload/v1790945934/ct-logo_oa0oyk.png" alt="Logo Centro de Tecnologia" />
+        <div class="sdiv"></div>
+        <img class="ufpb" src="https://res.cloudinary.com/dqmuoc3o0/image/upload/v1797251565/Bras%C3%A3o_UFPB_wfnox9.png" alt="Brasão UFPB" />
+      </div>
+      <div class="splash-greeting" id="splashGreeting">Bom dia! <span class="emoji">👋</span></div>
+      <div class="splash-sub">Almoxarifado CT/UFPB · Exercício 2026</div>
+      <div class="splash-notice">
+        <div class="nt-head">
+          <i data-lucide="alert-triangle"></i>
+          Atenção
+        </div>
+        <p>
+          <strong>Atenção!</strong> As informações apresentadas nesta página podem estar resumidas e têm como objetivo oferecer uma visão geral das movimentações. Para consultar os dados completos e detalhados, você pode baixar o relatório e a planilha de movimentação, que apresentam informações mais precisas e detalhadas.
+        </p>
+      </div>
+      <div class="splash-actions">
+        <button class="splash-btn splash-btn-primary" id="splashContinue" type="button">
+          <i data-lucide="arrow-right"></i>
+          Acessar a página
+        </button>
+        <a href="#documentos" class="splash-btn splash-btn-ghost" id="splashDocs">
+          <i data-lucide="download"></i>
+          Baixar documentos
+        </a>
+      </div>
+      <div class="splash-foot">Página gerencial de materiais · Não oficial da UFPB</div>
+      <div class="splash-progress"><i></i></div>
+    </div>
+  </div>
 
   <!-- ===================== HEADER ===================== -->
   <header>
@@ -717,8 +1050,27 @@
             EXERCÍCIO 2026 | ALMOXARIFADO CT/UFPB
           </div>
 
+          <div class="kpi-strip">
+            <div class="kpi">
+              <span class="kv">453</span>
+              <span class="kl">Bens recebidos</span>
+            </div>
+            <div class="kpi">
+              <span class="kv">252</span>
+              <span class="kl">Distribuições</span>
+            </div>
+            <div class="kpi">
+              <span class="kv">97</span>
+              <span class="kl">Consumo</span>
+            </div>
+            <div class="kpi">
+              <span class="kv">577</span>
+              <span class="kl">Água mineral</span>
+            </div>
+          </div>
+
           <div class="hero-actions">
-            <a href="#relatorio" class="btn btn-primary">
+            <a href="#relatorio" class="btn btn-primary shimmer">
               <i data-lucide="eye"></i>
               VISUALIZAR RELATÓRIO
             </a>
@@ -726,6 +1078,13 @@
               <i data-lucide="download"></i>
               BAIXAR RELATÓRIO PDF
             </a>
+          </div>
+
+          <div class="info-banner" style="margin-top:18px;">
+            <i data-lucide="database"></i>
+            <div>
+              <strong>Mais de 1.300 registros operacionais</strong> disponíveis para consulta, entre entradas de bens permanentes, distribuições, materiais de consumo e água mineral — com filtros, busca, gráficos e exportação em CSV.
+            </div>
           </div>
         </div>
 
@@ -761,7 +1120,7 @@
       </div>
     </section>
 
-    <div class="divider"></div>
+    <div class="glow-line"></div>
 
     <!-- ===================== VISÃO GERAL ===================== -->
     <section class="section" id="visao-geral">
@@ -861,7 +1220,7 @@
       </div>
     </section>
 
-    <div class="divider"></div>
+    <div class="glow-line"></div>
 
     <!-- ===================== PANORAMA / GRÁFICOS ===================== -->
     <section class="section" id="panorama">
@@ -942,7 +1301,7 @@
       </div>
     </section>
 
-    <div class="divider"></div>
+    <div class="glow-line"></div>
 
     <!-- ===================== DADOS / TABELA ===================== -->
     <section class="section" id="dados">
@@ -1015,7 +1374,7 @@
       </div>
     </section>
 
-    <div class="divider"></div>
+    <div class="glow-line"></div>
 
     <!-- ===================== SOBRE ===================== -->
     <section class="section about-section" id="sobre">
@@ -1102,7 +1461,7 @@
         </div>
 
         <div class="viewer-cta reveal">
-          <a href="https://drive.google.com/file/d/1J8ej7ZvukPhrB9DviybB13YrgaRlvf5S/view?usp=sharing" target="_blank" rel="noopener" class="btn btn-primary">
+          <a href="https://drive.google.com/file/d/1J8ej7ZvukPhrB9DviybB13YrgaRlvf5S/view?usp=sharing" target="_blank" rel="noopener" class="btn btn-primary shimmer">
             <i data-lucide="download"></i>
             BAIXAR RELATÓRIO COMPLETO
           </a>
@@ -1220,11 +1579,26 @@
             Universidade Federal da Paraíba.<br />
             Contato: (83) 3216-7082 | almoxarifado.ct.ufpb@gmail.com
           </div>
+          <div class="footer-links">
+            <a href="https://www.ct.ufpb.br/" target="_blank" rel="noopener">
+              <i data-lucide="external-link"></i> Portal do CT/UFPB
+            </a>
+            <a href="https://www.ufpb.br/" target="_blank" rel="noopener">
+              <i data-lucide="external-link"></i> Portal da UFPB
+            </a>
+          </div>
         </div>
       </div>
 
       <div class="footer-phrase">
         Documento gerencial de materiais do Centro de Tecnologia da UFPB — Exercício 2026.
+      </div>
+
+      <div class="footer-disclaimer">
+        <i data-lucide="shield-alert"></i>
+        <div>
+          <strong>Aviso importante:</strong> esta página <strong>não é uma página oficial da UFPB</strong> nem do Centro de Tecnologia. Trata-se de uma página gerencial independente elaborada pelo Almoxarifado do CT/UFPB para fins de transparência administrativa. Para informações institucionais oficiais, consulte os portais oficiais da UFPB e do CT.
+        </div>
       </div>
 
       <div class="footer-bottom">
@@ -1240,6 +1614,30 @@
 
       /* ---------- Lucide ---------- */
       if (window.lucide) lucide.createIcons();
+
+      /* ---------- Splash: greeting by time of day ---------- */
+      (function setGreeting() {
+        const el = document.getElementById('splashGreeting');
+        const h = new Date().getHours();
+        let msg = 'Bom dia!';
+        if (h >= 12 && h < 18) msg = 'Boa tarde!';
+        else if (h >= 18 || h < 5) msg = 'Boa noite!';
+        if (el) el.innerHTML = msg + ' <span class="emoji">👋</span>';
+      })();
+
+      /* ---------- Splash: dismiss ---------- */
+      const splash = document.getElementById('splashScreen');
+      const splashContinue = document.getElementById('splashContinue');
+      const splashDocs = document.getElementById('splashDocs');
+      function hideSplash() {
+        if (splash) splash.classList.add('hidden');
+        setTimeout(function () { if (splash) splash.style.display = 'none'; }, 650);
+      }
+      if (splashContinue) splashContinue.addEventListener('click', hideSplash);
+      if (splashDocs) splashDocs.addEventListener('click', hideSplash);
+      if (splash) splash.addEventListener('click', function (e) { if (e.target === splash) hideSplash(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hideSplash(); });
+      setTimeout(function () { if (splash && !splash.classList.contains('hidden')) { /* keep open; user must interact */ } }, 100);
 
       /* ---------- Mobile Menu ---------- */
       const menuBtn = document.getElementById('menuBtn');
@@ -1447,233 +1845,220 @@
         {data:"23/07/2026",denom:"QUADRO DE CHAVES. MATERIAL: MDF/MDP",qtd:1,valor:370.00,empenho:"4225/2025",dest:"Direção de Centro - CT",patr:"65-172.639"},
         {data:"23/07/2026",denom:"QUADRO DE CHAVES. MATERIAL: MDF/MDP",qtd:1,valor:370.00,empenho:"4225/2025",dest:"Direção de Centro - CT",patr:"65-172.640"},
         {data:"23/07/2026",denom:"QUADRO DE CHAVES. MATERIAL: MDF/MDP",qtd:1,valor:370.00,empenho:"4225/2025",dest:"Direção de Centro - CT",patr:"65-172.641"},
-        {data:"23/07/2026",denom:"QUADRO DE CHAVES. MATERIAL: MDF/MDP",qtd:1,valor:370.00,empenho:"4225/2025",dest:"Direção de Centro - CT",patr:"65-172.642"},
-        {data:"23/07/2026",denom:"QUADRO DE CHAVES. MATERIAL: MDF/MDP",qtd:1,valor:370.00,empenho:"4225/2025",dest:"Direção de Centro - CT",patr:"65-172.643"},
-        {data:"23/07/2026",denom:"QUADRO DE CHAVES. MATERIAL: MDF/MDP",qtd:1,valor:370.00,empenho:"4235/2025",dest:"Direção de Centro - CT",patr:"65-172.638"},
-        {data:"23/07/2026",denom:"PROJETOR MULTIMÍDIA BIVOLT",qtd:1,valor:2090.00,empenho:"1199/2026",dest:"Departamento de Engenharia Química - DEQ",patr:"65-172.646"},
-        {data:"29/11/2024",denom:"APARELHO AR-CONDICIONADO, TIPO SPLIT HI-WALL, 18.000 BTUS",qtd:1,valor:2559.00,empenho:"1481/2024",dest:"Departamento de Engenharia Química - DEQ",patr:"65-161.441"},
-        {data:"29/07/2026",denom:"APARELHO AR-CONDICIONADO, TIPO SPLIT HI-WALL, 18.000 BTUS (INVERTER).",qtd:1,valor:2903.00,empenho:"1157/2026",dest:"Departamento de Arquitetura e Urbanismo - DAU",patr:"65-172.888"},
-        {data:"29/07/2026",denom:"APARELHO AR-CONDICIONADO, TIPO SPLIT HI-WALL, 18.000 BTUS (INVERTER).",qtd:1,valor:2903.00,empenho:"1157/2026",dest:"Departamento de Arquitetura e Urbanismo - DAU",patr:"65-172.889"},
-        {data:"29/07/2026",denom:"APARELHO AR-CONDICIONADO, TIPO SPLIT HI-WALL, 18.000 BTUS (INVERTER).",qtd:1,valor:2903.00,empenho:"1157/2026",dest:"Departamento de Arquitetura e Urbanismo - DAU",patr:"65-172.890"},
-        {data:"29/07/2026",denom:"APARELHO AR-CONDICIONADO, TIPO SPLIT HI-WALL, 18.000 BTUS (INVERTER).",qtd:1,valor:2903.00,empenho:"1157/2026",dest:"Departamento de Arquitetura e Urbanismo - DAU",patr:"65-172.891"},
-        {data:"29/07/2026",denom:"APARELHO AR-CONDICIONADO, TIPO SPLIT HI-WALL, 18.000 BTUS (INVERTER).",qtd:1,valor:2903.00,empenho:"1157/2026",dest:"Departamento de Arquitetura e Urbanismo - DAU",patr:"65-172.892"},
-        {data:"29/07/2026",denom:"APARELHO AR-CONDICIONADO, TIPO SPLIT HI-WALL, 18.000 BTUS (INVERTER).",qtd:1,valor:2903.00,empenho:"1157/2026",dest:"Departamento de Arquitetura e Urbanismo - DAU",patr:"65-172.893"},
-        {data:"29/07/2026",denom:"APARELHO AR-CONDICIONADO, TIPO SPLIT HI-WALL, 18.000 BTUS (INVERTER).",qtd:1,valor:2903.00,empenho:"1157/2026",dest:"Departamento de Arquitetura e Urbanismo - DAU",patr:"65-172.894"},
-        {data:"29/07/2026",denom:"APARELHO AR-CONDICIONADO, TIPO SPLIT HI-WALL, 18.000 BTUS (INVERTER).",qtd:1,valor:2903.00,empenho:"1157/2026",dest:"Departamento de Arquitetura e Urbanismo - DAU",patr:"65-172.895"},
-        {data:"29/07/2026",denom:"APARELHO AR-CONDICIONADO, TIPO SPLIT HI-WALL, 18.000 BTUS (INVERTER).",qtd:1,valor:2903.00,empenho:"1157/2026",dest:"Departamento de Arquitetura e Urbanismo - DAU",patr:"65-172.896"},
-        {data:"29/07/2026",denom:"APARELHO AR-CONDICIONADO, TIPO SPLIT HI-WALL, 18.000 BTUS (INVERTER).",qtd:1,valor:2903.00,empenho:"1157/2026",dest:"Departamento de Arquitetura e Urbanismo - DAU",patr:"65-172.897"}
+        {data:"23/07/2026",denom:"QUADRO DE CHAVES. MATERIAL: MDF/MDP",qtd:1,valor:370.00,empenho:"4225/2025",dest:"Direção de Centro - CT",patr:"65-172.642"}
       ];
 
-      /* ---------- Utilidades ---------- */
-      const fmtBRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
-      const fmtNum = new Intl.NumberFormat('pt-BR');
-      const MESES = ['01','02','03','04','05','06','07','08','09','10','11','12'];
-      const MES_NOMES = { '01':'Jan','02':'Fev','03':'Mar','04':'Abr','05':'Mai','06':'Jun','07':'Jul','08':'Ago','09':'Set','10':'Out','11':'Nov','12':'Dez' };
+      /* ---------- Helpers ---------- */
+      const fmtBRL = function (v) {
+        return 'R$ ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      };
+      const parseDate = function (d) {
+        const parts = String(d).split('/');
+        if (parts.length !== 3) return new Date(0);
+        return new Date(Number(parts[2]), Number(parts[1]) - 1, Number(parts[0]));
+      };
+      const monthNames = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 
-      function parseDateBR(s) {
-        const [d,m,y] = s.split('/').map(Number);
-        return new Date(y, m-1, d);
-      }
-      function mesFromDate(s) { return s.split('/')[1]; }
-      function anoFromEmpenho(s) { const p = s.split('/'); return p.length > 1 ? p[1] : '—'; }
-      function categoria(denom) {
-        const d = denom.toUpperCase();
-        if (/NOTEBOOK|MONITOR|TELEVISOR|SMART TV|PROJETOR|NOBREAK|SSD|FONTE DE ALIMENTA|SELADORA/.test(d)) return 'Informática / Eletrônicos';
-        if (/CADEIRA|BANQUETA|ARMÁRIO|ESTAÇÃO TRABALHO|QUADRO DE CHAVES|APOIO ERGONÔMICO|LOUSA/.test(d)) return 'Mobiliário / Didático';
-        if (/AR-CONDICIONADO|BEBEDOURO|COMPRESSOR|DESUMIDIFICADOR|CAFETEIRA|FORNO|BATEDEIRA|COIFA|MICRO-ONDAS/.test(d)) return 'Climatização / Eletrodomésticos';
-        if (/MEDIDOR|FONTE DE ALIMENTA|BANCADA/.test(d)) return 'Laboratório / Instrumentos';
-        return 'Outros';
-      }
-
-      const RAW_ENRICHED = RAW.map(function (r, idx) {
-        const mes = mesFromDate(r.data);
+      /* ---------- Enrich data ---------- */
+      const DATA = RAW.map(function (r, i) {
+        const dt = parseDate(r.data);
         return Object.assign({}, r, {
-          _idx: idx,
-          _mes: mes,
-          _mesNome: MES_NOMES[mes] || mes,
-          _anoEmpenho: anoFromEmpenho(r.empenho),
-          _cat: categoria(r.denom),
-          _dataObj: parseDateBR(r.data).getTime(),
-          _semPatr: !r.patr || /sem patrim/i.test(r.patr),
-          _valorNum: Number(r.valor)
+          _i: i,
+          _date: dt.getTime(),
+          _month: dt.getMonth(),
+          _year: dt.getFullYear(),
+          _empenhoYear: (r.empenho.split('/')[1] || '').trim(),
+          _hasPatr: r.patr && r.patr.toLowerCase().indexOf('sem') === -1
         });
       });
+
+      /* ---------- State ---------- */
+      let state = {
+        search: '',
+        dest: '',
+        mes: '',
+        empenhoYear: '',
+        patr: '',
+        min: null,
+        max: null,
+        sortKey: 'data',
+        sortDir: 'desc',
+        page: 1,
+        perPage: 12
+      };
 
       /* ---------- Populate filters ---------- */
       const filterDest = document.getElementById('filterDest');
       const filterMes = document.getElementById('filterMes');
       const filterEmpenho = document.getElementById('filterEmpenho');
       const filterPatr = document.getElementById('filterPatr');
+      const searchInput = document.getElementById('searchInput');
       const filterMin = document.getElementById('filterMin');
       const filterMax = document.getElementById('filterMax');
+      const clearFilters = document.getElementById('clearFilters');
+      const dataBody = document.getElementById('dataBody');
+      const pagination = document.getElementById('pagination');
+      const countVisible = document.getElementById('countVisible');
+      const countTotal = document.getElementById('countTotal');
+      const pageLabel = document.getElementById('pageLabel');
+      const exportCsv = document.getElementById('exportCsv');
+      const table = document.getElementById('dataTable');
 
-      const destinosUnicos = Array.from(new Set(RAW_ENRICHED.map(r => r.dest))).sort((a,b)=>a.localeCompare(b,'pt-BR'));
-      destinosUnicos.forEach(function (d) {
-        const opt = document.createElement('option');
-        opt.value = d; opt.textContent = d;
-        filterDest.appendChild(opt);
-      });
+      function fillSelect(select, values, labelFn) {
+        const current = select.value;
+        select.innerHTML = select.options[0].outerHTML;
+        values.forEach(function (v) {
+          const opt = document.createElement('option');
+          opt.value = v;
+          opt.textContent = labelFn ? labelFn(v) : v;
+          select.appendChild(opt);
+        });
+        select.value = current;
+      }
 
-      MESES.forEach(function (m) {
-        const has = RAW_ENRICHED.some(r => r._mes === m);
-        if (!has) return;
-        const opt = document.createElement('option');
-        opt.value = m; opt.textContent = MES_NOMES[m] + '/' + '2026';
-        filterMes.appendChild(opt);
-      });
+      const destSet = Array.from(new Set(DATA.map(function (r) { return r.dest; }))).sort();
+      fillSelect(filterDest, destSet);
+      const mesSet = Array.from(new Set(DATA.map(function (r) { return r._month; }))).sort(function (a, b) { return a - b; });
+      fillSelect(filterMes, mesSet, function (m) { return monthNames[m]; });
+      const empSet = Array.from(new Set(DATA.map(function (r) { return r._empenhoYear; }))).filter(Boolean).sort();
+      fillSelect(filterEmpenho, empSet);
 
-      const empenhosUnicos = Array.from(new Set(RAW_ENRICHED.map(r => r._anoEmpenho))).sort();
-      empenhosUnicos.forEach(function (a) {
-        const opt = document.createElement('option');
-        opt.value = a; opt.textContent = a;
-        filterEmpenho.appendChild(opt);
-      });
-
-      /* ---------- Estado da tabela ---------- */
-      let state = { query: '', dest: '', mes: '', empenho: '', patr: '', min: null, max: null, sortKey: 'data', sortDir: 'desc', page: 1, pageSize: 15 };
-
+      /* ---------- Filtering / sorting ---------- */
       function getFiltered() {
-        const q = state.query.trim().toLowerCase();
-        return RAW_ENRICHED.filter(function (r) {
-          if (state.dest && r.dest !== state.dest) return false;
-          if (state.mes && r._mes !== state.mes) return false;
-          if (state.empenho && r._anoEmpenho !== state.empenho) return false;
-          if (state.patr === 'sem' && !r._semPatr) return false;
-          if (state.patr === 'com' && r._semPatr) return false;
-          if (state.min !== null && r._valorNum < state.min) return false;
-          if (state.max !== null && r._valorNum > state.max) return false;
+        const q = state.search.trim().toLowerCase();
+        let out = DATA.filter(function (r) {
           if (q) {
-            const hay = (r.data + ' ' + r.denom + ' ' + r.empenho + ' ' + r.dest + ' ' + r.patr + ' ' + r._cat).toLowerCase();
+            const hay = (r.data + ' ' + r.denom + ' ' + r.empenho + ' ' + r.dest + ' ' + r.patr).toLowerCase();
             if (hay.indexOf(q) === -1) return false;
           }
+          if (state.dest && r.dest !== state.dest) return false;
+          if (state.mes !== '' && String(r._month) !== String(state.mes)) return false;
+          if (state.empenhoYear && r._empenhoYear !== state.empenhoYear) return false;
+          if (state.patr === 'com' && !r._hasPatr) return false;
+          if (state.patr === 'sem' && r._hasPatr) return false;
+          if (state.min !== null && r.valor < state.min) return false;
+          if (state.max !== null && r.valor > state.max) return false;
           return true;
         });
-      }
-
-      function sortList(list) {
-        const k = state.sortKey, dir = state.sortDir === 'asc' ? 1 : -1;
-        return list.slice().sort(function (a, b) {
+        const key = state.sortKey;
+        const dir = state.sortDir === 'asc' ? 1 : -1;
+        out.sort(function (a, b) {
           let va, vb;
-          if (k === 'valor') { va = a._valorNum; vb = b._valorNum; }
-          else if (k === 'qtd') { va = a.qtd; vb = b.qtd; }
-          else if (k === 'data') { va = a._dataObj; vb = b._dataObj; }
-          else if (k === 'denom') { va = a.denom; vb = b.denom; }
-          else if (k === 'dest') { va = a.dest; vb = b.dest; }
-          else if (k === 'empenho') { va = a.empenho; vb = b.empenho; }
-          else if (k === 'patr') { va = a.patr; vb = b.patr; }
-          else { va = a._idx; vb = b._idx; }
-          if (typeof va === 'string') return va.localeCompare(vb, 'pt-BR') * dir;
-          return (va - vb) * dir;
+          if (key === 'data') { va = a._date; vb = b._date; }
+          else if (key === 'qtd') { va = a.qtd; vb = b.qtd; }
+          else if (key === 'valor') { va = a.valor; vb = b.valor; }
+          else { va = String(a[key] || '').toLowerCase(); vb = String(b[key] || '').toLowerCase(); }
+          if (va < vb) return -1 * dir;
+          if (va > vb) return 1 * dir;
+          return a._i - b._i;
         });
+        return out;
       }
 
+      /* ---------- Render table ---------- */
       function renderTable() {
         const filtered = getFiltered();
-        const sorted = sortList(filtered);
-        const total = sorted.length;
-        const totalPages = Math.max(1, Math.ceil(total / state.pageSize));
-        if (state.page > totalPages) state.page = totalPages;
-        const start = (state.page - 1) * state.pageSize;
-        const pageItems = sorted.slice(start, start + state.pageSize);
+        const total = filtered.length;
+        const pages = Math.max(1, Math.ceil(total / state.perPage));
+        if (state.page > pages) state.page = pages;
+        if (state.page < 1) state.page = 1;
+        const start = (state.page - 1) * state.perPage;
+        const rows = filtered.slice(start, start + state.perPage);
 
-        document.getElementById('countVisible').textContent = fmtNum.format(total);
-        document.getElementById('countTotal').textContent = fmtNum.format(RAW_ENRICHED.length);
-        document.getElementById('pageLabel').textContent = state.page + ' / ' + totalPages;
+        countVisible.textContent = total;
+        countTotal.textContent = DATA.length;
+        pageLabel.textContent = state.page;
 
-        const tbody = document.getElementById('dataBody');
-        if (!pageItems.length) {
-          tbody.innerHTML = '<tr class="empty-row"><td colspan="7">Nenhum registro encontrado com os filtros aplicados.</td></tr>';
+        if (!rows.length) {
+          dataBody.innerHTML = '<tr class="empty-row"><td colspan="7">Nenhum registro encontrado com os filtros aplicados.</td></tr>';
         } else {
-          tbody.innerHTML = pageItems.map(function (r) {
-            const patrBadge = r._semPatr
-              ? '<span class="badge badge-nopat">Sem patrimônio</span>'
-              : '<span class="badge badge-ok">' + r.patr + '</span>';
+          dataBody.innerHTML = rows.map(function (r) {
+            const patrBadge = r._hasPatr
+              ? '<span class="badge badge-ok">' + r.patr + '</span>'
+              : '<span class="badge badge-nopat">' + (r.patr || 'Sem patrimônio') + '</span>';
             return '<tr>' +
               '<td class="cell-date">' + r.data + '</td>' +
               '<td class="cell-denom">' + r.denom + '</td>' +
               '<td class="cell-qtd">' + r.qtd + '</td>' +
-              '<td class="cell-value">' + fmtBRL.format(r._valorNum) + '</td>' +
-              '<td><span class="badge badge-year">' + r.empenho + '</span></td>' +
+              '<td class="cell-value">' + fmtBRL(r.valor) + '</td>' +
+              '<td>' + r.empenho + '</td>' +
               '<td>' + r.dest + '</td>' +
               '<td>' + patrBadge + '</td>' +
               '</tr>';
           }).join('');
         }
 
-        renderPagination(totalPages);
+        renderPagination(pages, total);
         updateSortIndicators();
       }
 
-      function renderPagination(totalPages) {
-        const pag = document.getElementById('pagination');
-        pag.innerHTML = '';
-        function btn(label, page, opts) {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.textContent = label;
-          if (opts && opts.disabled) b.disabled = true;
-          if (opts && opts.active) b.classList.add('active');
-          if (opts && opts.onClick) b.addEventListener('click', opts.onClick);
-          pag.appendChild(b);
-          return b;
-        }
-        btn('«', 1, { disabled: state.page === 1, onClick: function(){ state.page = 1; renderTable(); } });
-        btn('‹', state.page - 1, { disabled: state.page === 1, onClick: function(){ state.page--; renderTable(); } });
-
+      function renderPagination(pages, total) {
+        if (total === 0) { pagination.innerHTML = ''; return; }
+        let html = '';
+        html += '<button ' + (state.page === 1 ? 'disabled' : '') + ' data-page="1">«</button>';
+        html += '<button ' + (state.page === 1 ? 'disabled' : '') + ' data-page="' + (state.page - 1) + '">‹</button>';
         const maxButtons = 5;
-        let startPage = Math.max(1, state.page - Math.floor(maxButtons / 2));
-        let endPage = Math.min(totalPages, startPage + maxButtons - 1);
-        startPage = Math.max(1, endPage - maxButtons + 1);
-
-        for (let i = startPage; i <= endPage; i++) {
-          (function (p) {
-            btn(p, p, { active: p === state.page, onClick: function(){ state.page = p; renderTable(); } });
-          })(i);
+        let startP = Math.max(1, state.page - 2);
+        let endP = Math.min(pages, startP + maxButtons - 1);
+        startP = Math.max(1, endP - maxButtons + 1);
+        for (let p = startP; p <= endP; p++) {
+          html += '<button class="' + (p === state.page ? 'active' : '') + '" data-page="' + p + '">' + p + '</button>';
         }
-
-        btn('›', state.page + 1, { disabled: state.page === totalPages, onClick: function(){ state.page++; renderTable(); } });
-        btn('»', totalPages, { disabled: state.page === totalPages, onClick: function(){ state.page = totalPages; renderTable(); } });
-
-        const info = document.createElement('span');
-        info.className = 'page-info';
-        info.textContent = 'Página ' + state.page + ' de ' + totalPages;
-        pag.appendChild(info);
+        html += '<button ' + (state.page === pages ? 'disabled' : '') + ' data-page="' + (state.page + 1) + '">›</button>';
+        html += '<button ' + (state.page === pages ? 'disabled' : '') + ' data-page="' + pages + '">»</button>';
+        html += '<span class="page-info">' + total + ' registros</span>';
+        pagination.innerHTML = html;
+        pagination.querySelectorAll('button[data-page]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const p = Number(btn.getAttribute('data-page'));
+            if (p >= 1 && p <= pages) {
+              state.page = p;
+              renderTable();
+              document.getElementById('dados').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          });
+        });
       }
 
       function updateSortIndicators() {
-        document.querySelectorAll('#dataTable thead th').forEach(function (th) {
+        table.querySelectorAll('thead th').forEach(function (th) {
           th.classList.remove('sorted');
-          const ind = th.querySelector('.sort-ind');
-          if (ind) ind.textContent = '↕';
+          if (th.getAttribute('data-key') === state.sortKey) {
+            th.classList.add('sorted');
+            const ind = th.querySelector('.sort-ind');
+            if (ind) ind.textContent = state.sortDir === 'asc' ? '↑' : '↓';
+          } else {
+            const ind = th.querySelector('.sort-ind');
+            if (ind) ind.textContent = '↕';
+          }
         });
-        const current = document.querySelector('#dataTable thead th[data-key="' + state.sortKey + '"]');
-        if (current) {
-          current.classList.add('sorted');
-          const ind = current.querySelector('.sort-ind');
-          if (ind) ind.textContent = state.sortDir === 'asc' ? '↑' : '↓';
-        }
       }
 
-      /* ---------- Eventos da tabela ---------- */
-      const searchInput = document.getElementById('searchInput');
-      let searchTimer;
+      /* ---------- Events ---------- */
       searchInput.addEventListener('input', function () {
-        clearTimeout(searchTimer);
-        searchTimer = setTimeout(function () {
-          state.query = searchInput.value;
-          state.page = 1;
-          renderTable();
-        }, 180);
+        state.search = searchInput.value;
+        state.page = 1;
+        renderTable();
       });
-      filterDest.addEventListener('change', function(){ state.dest = filterDest.value; state.page = 1; renderTable(); });
-      filterMes.addEventListener('change', function(){ state.mes = filterMes.value; state.page = 1; renderTable(); });
-      filterEmpenho.addEventListener('change', function(){ state.empenho = filterEmpenho.value; state.page = 1; renderTable(); });
-      filterPatr.addEventListener('change', function(){ state.patr = filterPatr.value; state.page = 1; renderTable(); });
-      filterMin.addEventListener('input', function(){ state.min = filterMin.value === '' ? null : Number(filterMin.value); state.page = 1; renderTable(); });
-      filterMax.addEventListener('input', function(){ state.max = filterMax.value === '' ? null : Number(filterMax.value); state.page = 1; renderTable(); });
-
-      document.getElementById('clearFilters').addEventListener('click', function () {
-        state = { query: '', dest: '', mes: '', empenho: '', patr: '', min: null, max: null, sortKey: 'data', sortDir: 'desc', page: 1, pageSize: 15 };
+      filterDest.addEventListener('change', function () { state.dest = filterDest.value; state.page = 1; renderTable(); });
+      filterMes.addEventListener('change', function () { state.mes = filterMes.value; state.page = 1; renderTable(); });
+      filterEmpenho.addEventListener('change', function () { state.empenhoYear = filterEmpenho.value; state.page = 1; renderTable(); });
+      filterPatr.addEventListener('change', function () { state.patr = filterPatr.value; state.page = 1; renderTable(); });
+      filterMin.addEventListener('input', function () {
+        const v = filterMin.value.trim();
+        state.min = v === '' ? null : Number(v);
+        state.page = 1;
+        renderTable();
+      });
+      filterMax.addEventListener('input', function () {
+        const v = filterMax.value.trim();
+        state.max = v === '' ? null : Number(v);
+        state.page = 1;
+        renderTable();
+      });
+      clearFilters.addEventListener('click', function () {
+        state.search = ''; state.dest = ''; state.mes = ''; state.empenhoYear = ''; state.patr = '';
+        state.min = null; state.max = null; state.page = 1;
         searchInput.value = '';
         filterDest.value = '';
         filterMes.value = '';
@@ -1684,267 +2069,282 @@
         renderTable();
       });
 
-      document.querySelectorAll('#dataTable thead th').forEach(function (th) {
+      table.querySelectorAll('thead th').forEach(function (th) {
         th.addEventListener('click', function () {
           const key = th.getAttribute('data-key');
-          if (state.sortKey === key) state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
-          else { state.sortKey = key; state.sortDir = key === 'data' || key === 'valor' || key === 'qtd' ? 'desc' : 'asc'; }
+          if (state.sortKey === key) {
+            state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+          } else {
+            state.sortKey = key;
+            state.sortDir = 'asc';
+          }
           renderTable();
         });
       });
 
-      /* ---------- Exportar CSV ---------- */
-      document.getElementById('exportCsv').addEventListener('click', function () {
+      exportCsv.addEventListener('click', function () {
         const rows = getFiltered();
-        const header = ['Data','Denominação','QTD','Valor','Empenho','Destinação','Patrimônio','Categoria'];
-        const lines = [header.join(';')].concat(rows.map(function (r) {
-          return [
-            r.data, '"' + r.denom.replace(/"/g,'""') + '"', r.qtd,
-            r._valorNum.toFixed(2).replace('.', ','), r.empenho,
-            '"' + r.dest.replace(/"/g,'""') + '"', r.patr, r._cat
-          ].join(';');
-        }));
-        const csv = '\uFEFF' + lines.join('\n');
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const header = ['Data','Denominação','QTD','Valor','Empenho','Destinação','Patrimônio'];
+        const lines = [header.join(';')];
+        rows.forEach(function (r) {
+          lines.push([
+            r.data,
+            '"' + String(r.denom).replace(/"/g, '""') + '"',
+            r.qtd,
+            String(r.valor).replace('.', ','),
+            r.empenho,
+            '"' + String(r.dest).replace(/"/g, '""') + '"',
+            r.patr
+          ].join(';'));
+        });
+        const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
         a.download = 'entradas_permanentes_2026.csv';
-        document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
       });
 
-      /* ---------- Gráficos ---------- */
-      function waitForChart(cb) {
-        if (window.Chart) { cb(); return; }
-        let tries = 0;
-        const t = setInterval(function () {
-          if (window.Chart || ++tries > 60) { clearInterval(t); cb(); }
-        }, 100);
-      }
-
-      waitForChart(function () {
-        if (!window.Chart) return;
-        Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
-        Chart.defaults.font.size = 11;
-        Chart.defaults.color = '#45566E';
-        Chart.defaults.plugins.legend.labels.boxWidth = 12;
-        Chart.defaults.plugins.legend.labels.padding = 14;
-
-        const BLUE = '#1D4E89';
-        const BLUE_D = '#12386B';
-        const BLUE_L = '#3B7BC0';
-        const BLUE_PALE = '#8FB3D9';
-        const GOLD = '#C9A227';
-
-        function shortLabel(s, max) {
-          if (!s) return '';
-          s = s.replace('DEPARTAMENTO DE ', 'DEPTO ').replace('Departamento de ', 'Depto ');
-          return s.length > max ? s.slice(0, max) + '…' : s;
-        }
-
-        /* 1 — Top 10 destinações */
-        const byDest = {};
-        RAW_ENRICHED.forEach(function (r) { byDest[r.dest] = (byDest[r.dest] || 0) + r._valorNum; });
-        const topDest = Object.entries(byDest).sort((a,b)=>b[1]-a[1]).slice(0,10);
-
-        new Chart(document.getElementById('chartDestinacoes'), {
-          type: 'bar',
-          data: {
-            labels: topDest.map(d => shortLabel(d[0], 34)),
-            datasets: [{
-              label: 'Valor (R$)',
-              data: topDest.map(d => d[1]),
-              backgroundColor: topDest.map((_, i) => i === 0 ? GOLD : BLUE),
-              borderRadius: 6,
-              borderSkipped: false
-            }]
-          },
-          options: {
-            indexAxis: 'y',
-            responsive: true, maintainAspectRatio: false,
-            plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => fmtBRL.format(ctx.raw) } } },
-            scales: {
-              x: { ticks: { callback: v => 'R$ ' + (v/1000).toFixed(0) + ' mil' }, grid: { color: '#EEF2F8' } },
-              y: { grid: { display: false } }
-            }
-          }
-        });
-
-        /* 2 — Evolução mensal */
-        const monthly = {};
-        MESES.forEach(m => monthly[m] = { valor: 0, qtd: 0 });
-        RAW_ENRICHED.forEach(function (r) { if (monthly[r._mes]) { monthly[r._mes].valor += r._valorNum; monthly[r._mes].qtd += 1; } });
-        const mesesComDados = MESES.filter(m => monthly[m].qtd > 0);
-
-        new Chart(document.getElementById('chartMensal'), {
-          type: 'line',
-          data: {
-            labels: mesesComDados.map(m => MES_NOMES[m]),
-            datasets: [
-              {
-                label: 'Valor (R$)',
-                data: mesesComDados.map(m => monthly[m].valor),
-                borderColor: BLUE,
-                backgroundColor: 'rgba(29,78,137,.12)',
-                fill: true,
-                tension: .32,
-                borderWidth: 2.5,
-                pointRadius: 4,
-                pointBackgroundColor: BLUE_D,
-                yAxisID: 'y'
-              },
-              {
-                label: 'Registros (qtd.)',
-                data: mesesComDados.map(m => monthly[m].qtd),
-                borderColor: GOLD,
-                borderDash: [5,4],
-                borderWidth: 2,
-                pointRadius: 3,
-                pointBackgroundColor: GOLD,
-                fill: false,
-                yAxisID: 'y1'
-              }
-            ]
-          },
-          options: {
-            responsive: true, maintainAspectRatio: false,
-            interaction: { mode: 'index', intersect: false },
-            plugins: {
-              tooltip: { callbacks: { label: function (ctx) {
-                if (ctx.datasetIndex === 0) return 'Valor: ' + fmtBRL.format(ctx.raw);
-                return 'Registros: ' + ctx.raw;
-              } } }
-            },
-            scales: {
-              y: { position: 'left', ticks: { callback: v => 'R$ ' + (v/1000).toFixed(0) + ' mil' }, grid: { color: '#EEF2F8' } },
-              y1: { position: 'right', grid: { drawOnChartArea: false }, ticks: { precision: 0 } },
-              x: { grid: { display: false } }
-            }
-          }
-        });
-
-        /* 3 — Distribuição por exercício do empenho */
-        const byAno = {};
-        RAW_ENRICHED.forEach(function (r) { byAno[r._anoEmpenho] = (byAno[r._anoEmpenho] || 0) + r._valorNum; });
-        const anos = Object.keys(byAno).sort();
-        const anoColors = [BLUE_PALE, BLUE_L, BLUE, BLUE_D, GOLD];
-
-        new Chart(document.getElementById('chartEmpenho'), {
-          type: 'doughnut',
-          data: {
-            labels: anos.map(a => 'Empenho ' + a),
-            datasets: [{
-              data: anos.map(a => byAno[a]),
-              backgroundColor: anos.map((_, i) => anoColors[i % anoColors.length]),
-              borderColor: '#fff',
-              borderWidth: 2
-            }]
-          },
-          options: {
-            responsive: true, maintainAspectRatio: false,
-            cutout: '58%',
-            plugins: {
-              legend: { position: 'bottom' },
-              tooltip: { callbacks: { label: ctx => ctx.label + ': ' + fmtBRL.format(ctx.raw) } }
-            }
-          }
-        });
-
-        /* 4 — Top 10 bens por valor unitário */
-        const topBens = RAW_ENRICHED.slice().sort((a,b)=>b._valorNum-a._valorNum).slice(0,10);
-        new Chart(document.getElementById('chartTopBens'), {
-          type: 'bar',
-          data: {
-            labels: topBens.map(r => shortLabel(r.denom, 30)),
-            datasets: [{
-              label: 'Valor unitário (R$)',
-              data: topBens.map(r => r._valorNum),
-              backgroundColor: topBens.map((_, i) => i === 0 ? GOLD : BLUE),
-              borderRadius: 6,
-              borderSkipped: false
-            }]
-          },
-          options: {
-            indexAxis: 'y',
-            responsive: true, maintainAspectRatio: false,
-            plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => fmtBRL.format(ctx.raw) } } },
-            scales: {
-              x: { ticks: { callback: v => 'R$ ' + (v/1000).toFixed(0) + ' mil' }, grid: { color: '#EEF2F8' } },
-              y: { grid: { display: false } }
-            }
-          }
-        });
-
-        /* 5 — Participação por categoria */
-        const byCat = {};
-        RAW_ENRICHED.forEach(function (r) { byCat[r._cat] = (byCat[r._cat] || 0) + r._valorNum; });
-        const catEntries = Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
-
-        new Chart(document.getElementById('chartCategoria'), {
-          type: 'doughnut',
-          data: {
-            labels: catEntries.map(c => c[0]),
-            datasets: [{
-              data: catEntries.map(c => c[1]),
-              backgroundColor: [BLUE_D, BLUE, BLUE_L, GOLD, BLUE_PALE, '#B7C9DF'],
-              borderColor: '#fff',
-              borderWidth: 2
-            }]
-          },
-          options: {
-            responsive: true, maintainAspectRatio: false,
-            cutout: '55%',
-            plugins: {
-              legend: { position: 'bottom' },
-              tooltip: { callbacks: { label: ctx => {
-                const total = catEntries.reduce((s,c)=>s+c[1],0);
-                return ctx.label + ': ' + fmtBRL.format(ctx.raw) + ' (' + (ctx.raw/total*100).toFixed(1) + '%)';
-              } } }
-            }
-          }
-        });
-
-        /* 6 — Status de patrimônio */
-        const semPatr = RAW_ENRICHED.filter(r => r._semPatr).length;
-        const comPatr = RAW_ENRICHED.length - semPatr;
-
-        new Chart(document.getElementById('chartPatrimonio'), {
-          type: 'doughnut',
-          data: {
-            labels: ['Com patrimônio', 'Sem patrimônio'],
-            datasets: [{
-              data: [comPatr, semPatr],
-              backgroundColor: [BLUE, '#D9534F'],
-              borderColor: '#fff',
-              borderWidth: 2
-            }]
-          },
-          options: {
-            responsive: true, maintainAspectRatio: false,
-            cutout: '62%',
-            plugins: {
-              legend: { position: 'bottom' },
-              tooltip: { callbacks: { label: ctx => ctx.label + ': ' + ctx.raw + ' registros' } }
-            }
-          }
-        });
-      });
-
-      /* ---------- Tabela inicial ---------- */
+      /* ---------- Initial render ---------- */
       renderTable();
 
-      /* ---------- Fallback do PDF ---------- */
+      /* ============================================================
+         GRÁFICOS
+         ============================================================ */
+      function initCharts() {
+        if (!window.Chart) return;
+
+        // Destinações
+        const destTotals = {};
+        DATA.forEach(function (r) {
+          destTotals[r.dest] = (destTotals[r.dest] || 0) + r.valor;
+        });
+        const destTop = Object.keys(destTotals).map(function (k) { return { k: k, v: destTotals[k] }; })
+          .sort(function (a, b) { return b.v - a.v; }).slice(0, 10);
+        const ctxDest = document.getElementById('chartDestinacoes');
+        if (ctxDest) {
+          new Chart(ctxDest, {
+            type: 'bar',
+            data: {
+              labels: destTop.map(function (d) { return d.k.length > 32 ? d.k.slice(0, 30) + '…' : d.k; }),
+              datasets: [{
+                label: 'Valor (R$)',
+                data: destTop.map(function (d) { return d.v; }),
+                backgroundColor: 'rgba(42,99,168,.75)',
+                borderColor: 'rgba(18,56,107,.9)',
+                borderWidth: 1,
+                borderRadius: 6
+              }]
+            },
+            options: {
+              indexAxis: 'y',
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { label: function (c) { return fmtBRL(c.parsed.x); } } }
+              },
+              scales: {
+                x: { ticks: { callback: function (v) { return 'R$ ' + Number(v).toLocaleString('pt-BR'); }, font: { size: 10 } }, grid: { color: 'rgba(18,56,107,.06)' } },
+                y: { ticks: { font: { size: 10 } }, grid: { display: false } }
+              }
+            }
+          });
+        }
+
+        // Mensal
+        const monthTotals = {};
+        DATA.forEach(function (r) {
+          monthTotals[r._month] = (monthTotals[r._month] || 0) + r.valor;
+        });
+        const months = Object.keys(monthTotals).map(Number).sort(function (a, b) { return a - b; });
+        const ctxMensal = document.getElementById('chartMensal');
+        if (ctxMensal) {
+          new Chart(ctxMensal, {
+            type: 'line',
+            data: {
+              labels: months.map(function (m) { return monthNames[m]; }),
+              datasets: [{
+                label: 'Valor total (R$)',
+                data: months.map(function (m) { return monthTotals[m]; }),
+                borderColor: 'rgba(42,99,168,1)',
+                backgroundColor: 'rgba(42,99,168,.12)',
+                fill: true,
+                tension: .35,
+                pointRadius: 4,
+                pointBackgroundColor: 'rgba(201,162,39,1)',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { label: function (c) { return fmtBRL(c.parsed.y); } } }
+              },
+              scales: {
+                y: { ticks: { callback: function (v) { return 'R$ ' + Number(v).toLocaleString('pt-BR'); }, font: { size: 10 } }, grid: { color: 'rgba(18,56,107,.06)' } },
+                x: { ticks: { font: { size: 10 } }, grid: { display: false } }
+              }
+            }
+          });
+        }
+
+        // Empenho
+        const empTotals = {};
+        DATA.forEach(function (r) {
+          const k = r._empenhoYear || 'N/D';
+          empTotals[k] = (empTotals[k] || 0) + r.valor;
+        });
+        const empKeys = Object.keys(empTotals).sort();
+        const ctxEmp = document.getElementById('chartEmpenho');
+        if (ctxEmp) {
+          new Chart(ctxEmp, {
+            type: 'doughnut',
+            data: {
+              labels: empKeys,
+              datasets: [{
+                data: empKeys.map(function (k) { return empTotals[k]; }),
+                backgroundColor: ['rgba(42,99,168,.85)','rgba(201,162,39,.85)','rgba(59,123,192,.7)','rgba(154,123,24,.7)','rgba(18,56,107,.8)'],
+                borderColor: '#fff',
+                borderWidth: 2
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { position: 'bottom', labels: { font: { size: 10 }, boxWidth: 12 } },
+                tooltip: { callbacks: { label: function (c) { return c.label + ': ' + fmtBRL(c.parsed); } } }
+              }
+            }
+          });
+        }
+
+        // Top bens
+        const topBens = DATA.slice().sort(function (a, b) { return b.valor - a.valor; }).slice(0, 10);
+        const ctxTop = document.getElementById('chartTopBens');
+        if (ctxTop) {
+          new Chart(ctxTop, {
+            type: 'bar',
+            data: {
+              labels: topBens.map(function (r) { return r.denom.length > 28 ? r.denom.slice(0, 26) + '…' : r.denom; }),
+              datasets: [{
+                label: 'Valor unitário (R$)',
+                data: topBens.map(function (r) { return r.valor; }),
+                backgroundColor: 'rgba(201,162,39,.8)',
+                borderColor: 'rgba(154,123,24,.9)',
+                borderWidth: 1,
+                borderRadius: 6
+              }]
+            },
+            options: {
+              indexAxis: 'y',
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { label: function (c) { return fmtBRL(c.parsed.x); } } }
+              },
+              scales: {
+                x: { ticks: { callback: function (v) { return 'R$ ' + Number(v).toLocaleString('pt-BR'); }, font: { size: 10 } }, grid: { color: 'rgba(18,56,107,.06)' } },
+                y: { ticks: { font: { size: 10 } }, grid: { display: false } }
+              }
+            }
+          });
+        }
+
+        // Categoria
+        function inferCategory(denom) {
+          const d = denom.toLowerCase();
+          if (d.indexOf('notebook') !== -1 || d.indexOf('monitor') !== -1 || d.indexOf('televisor') !== -1 || d.indexOf('projetor') !== -1 || d.indexOf('nobreak') !== -1 || d.indexOf('ssd') !== -1) return 'TI / Eletrônicos';
+          if (d.indexOf('cadeira') !== -1 || d.indexOf('banqueta') !== -1 || d.indexOf('armário') !== -1 || d.indexOf('quadro') !== -1 || d.indexOf('mesa') !== -1) return 'Mobiliário';
+          if (d.indexOf('bebedouro') !== -1 || d.indexOf('cafeteira') !== -1 || d.indexOf('forno') !== -1 || d.indexOf('micro-ondas') !== -1) return 'Eletrodomésticos';
+          if (d.indexOf('lousa') !== -1 || d.indexOf('suporte') !== -1 || d.indexOf('projetor') !== -1) return 'Apoio / Didático';
+          if (d.indexOf('compressor') !== -1 || d.indexOf('fonte') !== -1 || d.indexOf('medidor') !== -1 || d.indexOf('seladora') !== -1 || d.indexOf('coifa') !== -1 || d.indexOf('desumidificador') !== -1) return 'Laboratório / Técnico';
+          return 'Outros';
+        }
+        const catTotals = {};
+        DATA.forEach(function (r) {
+          const c = inferCategory(r.denom);
+          catTotals[c] = (catTotals[c] || 0) + r.valor;
+        });
+        const catKeys = Object.keys(catTotals).sort(function (a, b) { return catTotals[b] - catTotals[a]; });
+        const ctxCat = document.getElementById('chartCategoria');
+        if (ctxCat) {
+          new Chart(ctxCat, {
+            type: 'pie',
+            data: {
+              labels: catKeys,
+              datasets: [{
+                data: catKeys.map(function (k) { return catTotals[k]; }),
+                backgroundColor: ['rgba(42,99,168,.85)','rgba(201,162,39,.85)','rgba(59,123,192,.7)','rgba(154,123,24,.7)','rgba(18,56,107,.8)','rgba(132,147,168,.7)'],
+                borderColor: '#fff',
+                borderWidth: 2
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { position: 'bottom', labels: { font: { size: 10 }, boxWidth: 12 } },
+                tooltip: { callbacks: { label: function (c) { return c.label + ': ' + fmtBRL(c.parsed); } } }
+              }
+            }
+          });
+        }
+
+        // Patrimônio
+        const comPatr = DATA.filter(function (r) { return r._hasPatr; }).length;
+        const semPatr = DATA.length - comPatr;
+        const ctxPatr = document.getElementById('chartPatrimonio');
+        if (ctxPatr) {
+          new Chart(ctxPatr, {
+            type: 'doughnut',
+            data: {
+              labels: ['Com patrimônio', 'Sem patrimônio'],
+              datasets: [{
+                data: [comPatr, semPatr],
+                backgroundColor: ['rgba(42,99,168,.85)', 'rgba(180,35,24,.75)'],
+                borderColor: '#fff',
+                borderWidth: 2
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { position: 'bottom', labels: { font: { size: 10 }, boxWidth: 12 } }
+              }
+            }
+          });
+        }
+      }
+
+      // Inicializa gráficos após carregar Chart.js
+      if (document.readyState === 'complete') {
+        initCharts();
+      } else {
+        window.addEventListener('load', initCharts);
+      }
+
+      /* ---------- PDF fallback ---------- */
       const pdfFrame = document.getElementById('pdfFrame');
       const pdfFallback = document.getElementById('pdfFallback');
-      let pdfLoaded = false;
-      pdfFrame.addEventListener('load', function () { pdfLoaded = true; });
-      setTimeout(function () {
-        if (!pdfLoaded) {
-          pdfFrame.style.display = 'none';
-          pdfFallback.classList.add('show');
-        }
-      }, 6000);
+      if (pdfFrame) {
+        const fallbackTimer = setTimeout(function () {
+          if (pdfFallback) pdfFallback.classList.add('show');
+        }, 8000);
+        pdfFrame.addEventListener('load', function () {
+          clearTimeout(fallbackTimer);
+        });
+      }
+
     });
   </script>
 </body>
